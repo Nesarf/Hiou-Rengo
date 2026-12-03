@@ -10,12 +10,15 @@
       "status": "done",
       "parent": "sdk",
       "after": [],
-      "verifiedBy": [],
+      "verifiedBy": [
+        "tools/first-program.mjs"
+      ],
       "touches": [
         "hello.hmoca",
-        "README.md"
+        "README.md",
+        "tools/first-program.mjs"
       ],
-      "notes": "node \"<语言仓库>/bin/hmyr.mjs\" \"hello.hmoca\" 打印「緋凰·恋語 ready: 14」并以 0 退出。没有 verifiedBy 是因为验收本身就是那条命令 —— 它跑在语言仓库的启动器上，而这一侧还没有自己的尺子（见 acceptance）。"
+      "notes": "node \"<语言仓库>/bin/hmyr.mjs\" \"hello.hmoca\" 打印「緋凰·恋語 ready: 14」并以 0 退出。【2026-12-03：这一条有尺子了】tools/first-program.mjs 就是那条命令，只是它把三件事分开了：借不到启动器就 skip 并以 0 退出（这一侧一期没有跑自己的能力，README 第二节把这件事写成借据，借不到不是判据失败）；找到了而第一行不对才红；比对的是整行而不是包含，因为「多打一行也通过」正是解释与编译两条入口之间的差别。它按 HMYR_HOME、同级 himeyuri、D:/himeyuri 的顺序找启动器，并把试过的路径打出来。"
     },
     {
       "id": "library",
@@ -57,11 +60,14 @@
         "library",
         "tooling"
       ],
-      "verifiedBy": [],
-      "touches": [
-        "README.md"
+      "verifiedBy": [
+        "tools/first-program.mjs"
       ],
-      "notes": "这一条最要紧，也是一期缺的三样里最容易被跳过的一样。语言仓库的 test/ 验的是语言，不是这个 SDK；搬进来的东西如果没有自己的验收，就等于没有尺子 —— 而一个能被改坏却查不到的东西，等于没人看着。"
+      "touches": [
+        "README.md",
+        "tools/first-program.mjs"
+      ],
+      "notes": "这一条最要紧，也是一期缺的三样里最容易被跳过的一样。语言仓库的 test/ 验的是语言，不是这个 SDK；搬进来的东西如果没有自己的验收，就等于没有尺子 —— 而一个能被改坏却查不到的东西，等于没人看着。【2026-12-03：第一块】tools/first-program.mjs 是这一侧的第一份自己的尺子，虽然它量的还是借来的那一行字。它住在这边、由这边跑、在边这一侧失败 —— 这三点是这条目标的分界：在此之前，「验收」只存在于别人仓库的 test/ 里。它还立了一条给后面所有判据的规矩：借不到的前提要 skip 而不是红，因为一个红了几天就没人看的判据等于没有。"
     },
     {
       "id": "kits",

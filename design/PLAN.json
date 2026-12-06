@@ -159,6 +159,21 @@
       "notes": "两件，都由用户点名。一、Ichiwatashi 的扩展件：lineweight（线条重量）、从 SAI / PS / AI 里挑出来的能力（画笔引擎的压感与混色、图层与蒙版、矢量路径与变换）、以及把它们做成扩展件。二、Miketsukami（名字是用户给的）：RhinoCeros 的几何（NURBS、布尔、网格）加 Keil 的固件工具链（编译器、链接器、调试器、烧写）。**「魔改」在这两件里只有一种读法成立：照着它们的能力做自己的实现**，不是改别人的二进制 —— 那在这台机器上不成立（没有它们的运行时），在别的地方也不该走。所以落法是「能力清单」而不是「产品移植」，而挑哪些能力要按工具的日常定，不是按「那个软件有什么」定。Miketsukami 那个组合有内在理由：Rhino 给形状、Keil 给让它动起来的代码，共同点是把一个设计变成一件实物 —— 所以它是「造物」那一侧的软件，与 Ichiwatashi（画）不在同一层。 【移出 open】条件：HMYR 能读写；以及一个数值内核（几何那边的浮点与求交）。"
     }
   ],
+  "languagePlan": {
+    "core": {
+      "language": "hmoca",
+      "root": ".",
+      "why": "这个 SDK 存在的理由就是「用 HMYR 写程序而不碰别的语言」，所以它的核心语言只能是 HMYR 的源码语言。hello.hmoca 是这一侧唯一真正写出来的程序，而它的第一行「緋凰·恋語 ready: 14」就是 first-program 那条的判据。盘上 hmoca 只有 17 行，占识别到的百分之十九 —— 那个数小得不像一个核心，而它恰好是这件事的现状：核心语言已经选定，还没有东西写在里面。"
+    },
+    "scaffold": {
+      "language": "js",
+      "root": "tools/",
+      "why": "tools/first-program.mjs 是这一侧的第一份自己的尺子，而它量的还是借来的那一行字：它按 HMYR_HOME、同级 himeyuri、D:/himeyuri 的顺序找那个启动器，找不到就 skip 并以 0 退出。借来的东西是 JavaScript，所以这一侧的脚手架也只能是 JavaScript，直到 sdk 那条目标的判据成立为止。sdk 的判据原文是「一个人能用 HMYR 写程序而不碰 JavaScript」，今天不成立，而这张表把不成立写出来，比把它藏进 agree 里有用的多。"
+    },
+    "specialised": [],
+    "rejected": [],
+    "note": "2026-12-06 声明。它会让 op=map 报 drift（实测 js 百分之八十一、hmoca 百分之十九），而那正是这件事的状态：尺子比被量的东西多。与 himeyuri 的 core=c@vm/ 同形 —— 那一份报 declared c, measured js，理由也是迁移没走完。specialised 与 rejected 两张空表都不是漏写：这一侧不启动硬件，也没有第二门语言被考虑过又放下。中重量级那一格不属于这个仓库 —— 它归 Yunooka 的 langs 那条与 HMYR 自己的 vm/，这里只借它们的启动器。"
+  },
   "sections": [
     "units",
     "plan"

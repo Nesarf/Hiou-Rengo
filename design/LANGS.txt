@@ -96,20 +96,20 @@
 
   四个文件、二百八十六行，可执行十五行。改之前先核盘上有什么。
 
-2026-12-28 补记（工具链的两件：找运行时、出清单）
+2026-12-28 补记（工具链五项：找运行时、清单、打包、发布、源码检查）
 --------------------------------------------------------------------
 
   盘上实测：
 
       hello.hmoca         1 个文件     16 行
-      tools/*.mjs         6 个文件   550 行   first-program.mjs, runtime.mjs, hmyr.mjs, tooling-check.mjs, manifest.mjs, manifest-check.mjs
-      README.md           1 个文件   121 行
-      design/PLAN.json    1 个文件   229 行
+      tools/*.mjs         12 个文件   1093 行
+      README.md           1 个文件   126 行
+      design/PLAN.json    1 个文件   240 行
 
-  轻量级（.mjs）现在有六份，而它们量的仍是借来的那一行字。两件新工具各带自己的尺子：
-  tools/runtime.mjs 是唯一知道去哪儿找运行时的地方（HMYR_RUNTIME / HMYR_HOME /
-  PATH(hmyr-js) / 同级 himeyuri / D:/himeyuri），tools/hmyr.mjs 是入口，二者由
-  tools/tooling-check.mjs 量（10 项，跑在临时 cwd；借不到运行时 skip 并以 0 退出）。
-  tools/manifest.mjs 给一个程序目录出清单（路径、大小、sha256；双向核对），格式
-  hmyr-manifest-1；tools/manifest-check.mjs 是它的尺子（11 项，不依赖运行时）。
-  仍缺：打包、发布，以及面向源码的检查。
+  轻量级（.mjs）现在有十二份。工具五件与它们的尺子：
+    runtime.mjs + hmyr.mjs（找运行时、入口；tooling-check 10 项）
+    manifest.mjs（目录清单、双向核对；manifest-check 11 项）
+    package.mjs（带 manifest.json 的确定性 zip；package-check 8 项）
+    release.mjs（zip + sha256 + release.json，signed=false；release-check 9 项）
+    check.mjs（调运行时 --check 检查 .hmoca，不执行；check-check 7 项）
+  语言仓库那四十三件原件没有搬过来，这一侧有的是等价物；签名仍未做。

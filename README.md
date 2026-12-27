@@ -43,11 +43,16 @@
     node tools/hmyr.mjs hello.hmoca
     node tools/hmyr.mjs --compile hello.hmoca
     node tools/hmyr.mjs --where
+    node tools/check.mjs <文件.hmoca | 目录>
+    node tools/package.mjs <目录> --out <包.zip>
+    node tools/release.mjs <目录> --out dist --version 1.0.0
 
 它不必站在语言仓库里也能找到运行时：先认 HMYR_RUNTIME 与 HMYR_HOME，再认 PATH 上的
 hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D:/himeyuri。找过哪些、
 选了哪一份，写在 tools/runtime.mjs 的文件头；--where 会把那一份打印出来。运行时本身
-仍然是借来的 —— 这一条换来的是「怎么用它」，欠的那一层没有变。
+仍然是借来的 —— 这一条换来的是「怎么用它」，欠的那一层没有变。check 走运行时的
+--check（只读入与编译，不执行）；package 打出带 manifest.json 的 zip；release 把 zip、
+sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（签名是另一条目标）。
 
 这条借据要写在这里，不能装作不存在：一期里緋凰·恋語没有跑自己的能力，
 跑是语言仓库那边给的。什么时候还上，取决于 湯の岡 什么时候有 HMYR 写的 VM。
@@ -63,11 +68,11 @@ hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D
                 两者现在互锁：库要用语言的内部形状，改一处会牵动另一处。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
-                2026-12-28 到的：tools/runtime.mjs 是唯一知道去哪儿找运行时的地方，
-                tools/hmyr.mjs 是入口，tools/tooling-check.mjs 是它的尺子（10 项）；
-                tools/manifest.mjs 给一个程序目录出清单（路径、大小、sha256）并双向
-                核对，tools/manifest-check.mjs 是清单的尺子（11 项）。还缺：打包、发布，
-                以及面向源码的检查。
+                2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、
+                manifest.mjs（清单）、package.mjs（打包）、release.mjs（发布）、
+                check.mjs（源码检查）各带自己的尺子（tooling-check 10、manifest-check 11、
+                package-check 8、release-check 9、check-check 7）。签名仍未做（signing），
+                语言仓库那四十三件原件也没搬 —— 这一侧有的是等价物，不是复制品。
     验收        这一条最要紧。仓库的 test/ 验的是语言，不是这个 SDK。
                 搬进来的东西如果没有自己的验收，就等于没有尺子。
 

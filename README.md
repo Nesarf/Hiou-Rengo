@@ -38,6 +38,17 @@
 输出就只有那一行。两条入口的差别不是随手定的，语言仓库的 bin/hmyr.mjs
 文件头写着理由。
 
+这一侧现在有自己的入口（2026-12-28）：
+
+    node tools/hmyr.mjs hello.hmoca
+    node tools/hmyr.mjs --compile hello.hmoca
+    node tools/hmyr.mjs --where
+
+它不必站在语言仓库里也能找到运行时：先认 HMYR_RUNTIME 与 HMYR_HOME，再认 PATH 上的
+hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D:/himeyuri。找过哪些、
+选了哪一份，写在 tools/runtime.mjs 的文件头；--where 会把那一份打印出来。运行时本身
+仍然是借来的 —— 这一条换来的是「怎么用它」，欠的那一层没有变。
+
 这条借据要写在这里，不能装作不存在：一期里緋凰·恋語没有跑自己的能力，
 跑是语言仓库那边给的。什么时候还上，取决于 湯の岡 什么时候有 HMYR 写的 VM。
 
@@ -52,6 +63,9 @@
                 两者现在互锁：库要用语言的内部形状，改一处会牵动另一处。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
+                2026-12-28 第一件到了：tools/runtime.mjs 是唯一知道去哪儿找运行时
+                的地方，tools/hmyr.mjs 是入口，tools/tooling-check.mjs 是它自己的
+                尺子（10 项）。打包、清单、发布、检查那一整批还没搬。
     验收        这一条最要紧。仓库的 test/ 验的是语言，不是这个 SDK。
                 搬进来的东西如果没有自己的验收，就等于没有尺子。
 

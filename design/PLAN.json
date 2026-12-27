@@ -45,16 +45,19 @@
         "first-program"
       ],
       "verifiedBy": [
-        "tools/tooling-check.mjs"
+        "tools/tooling-check.mjs",
+        "tools/manifest-check.mjs"
       ],
       "touches": [
         "README.md",
         "tools/runtime.mjs",
         "tools/hmyr.mjs",
         "tools/tooling-check.mjs",
-        "design/PLAN.json"
+        "design/PLAN.json",
+        "tools/manifest.mjs",
+        "tools/manifest-check.mjs"
       ],
-      "notes": "语言仓库的 tools 四十三件都围着那个仓库转（打包、清单、发布、检查）。搬到这一侧之前，它们要先能在一个不认识那个仓库的地方工作 —— 否则搬过来的是一堆写着绝对路径的脚本。\n\n【2026-12-28 第一件到了】tools/runtime.mjs 是唯一知道去哪儿找运行时的地方，顺序：HMYR_RUNTIME（显式，设了却不在盘上就报错，不落回别的候选）、HMYR_HOME/bin/hmyr.mjs、PATH 上的 hmyr-js（bin/hmyr.mjs 的原生外壳）、同级 himeyuri、D:/himeyuri（借据的最后一条）；不把 hmyr-cli.exe 当同一条命令行用，它的参数是 .hmyrb 的（hmyr-cli <文件.hmyrb> [入口] [参数]），HMYR_RUNTIME 是唯一能显式指定它的地方。tools/hmyr.mjs 是入口（参数原样转发，--where 打印找到的那一份）。tools/tooling-check.mjs 是它自己的尺子，10 项：--where、从临时 cwd 跑 hello.hmoca 得那一行与返回值 0、--compile 只打那一句、HMYR_RUNTIME 对与错两条路；借不到运行时按这一侧规矩 skip 并以 0 退出。判据跑在临时 cwd 上，不依赖任何绝对路径。tooling 仍是 open：打包、清单、发布、检查那一整批还没搬。"
+      "notes": "语言仓库的 tools 四十三件都围着那个仓库转（打包、清单、发布、检查）。搬到这一侧之前，它们要先能在一个不认识那个仓库的地方工作 —— 否则搬过来的是一堆写着绝对路径的脚本。\n\n【2026-12-28 第一件到了】tools/runtime.mjs 是唯一知道去哪儿找运行时的地方，顺序：HMYR_RUNTIME（显式，设了却不在盘上就报错，不落回别的候选）、HMYR_HOME/bin/hmyr.mjs、PATH 上的 hmyr-js（bin/hmyr.mjs 的原生外壳）、同级 himeyuri、D:/himeyuri（借据的最后一条）；不把 hmyr-cli.exe 当同一条命令行用，它的参数是 .hmyrb 的（hmyr-cli <文件.hmyrb> [入口] [参数]），HMYR_RUNTIME 是唯一能显式指定它的地方。tools/hmyr.mjs 是入口（参数原样转发，--where 打印找到的那一份）。tools/tooling-check.mjs 是它自己的尺子，10 项：--where、从临时 cwd 跑 hello.hmoca 得那一行与返回值 0、--compile 只打那一句、HMYR_RUNTIME 对与错两条路；借不到运行时按这一侧规矩 skip 并以 0 退出。判据跑在临时 cwd 上，不依赖任何绝对路径。tooling 仍是 open：打包、清单、发布、检查那一整批还没搬。\n\n【2026-12-28 第二件：清单】tools/manifest.mjs 给一个程序目录出清单：format 为 hmyr-manifest-1，files 是 [{path,size,sha256}]，path 用 \"/\" 分隔并按字典序排，跳过 .git/ 与符号链接，--out 的那一份不收进自己；两次生成逐字节相同；--check <清单> [--root <目录>] 双向核对（缺、变大小或哈希、多出清单外文件三样都失败，并拒绝带 .. 或绝对路径的条目）。tools/manifest-check.mjs 是它的尺子，11 项（清单内容、排序、哈希、--out 确定性、干净目录通过、改/多/缺被抓、越界路径被拒绝），不依赖运行时与语言仓库。tooling 仍 open：打包、发布、面向源码的检查还缺。"
     },
     {
       "id": "acceptance",
@@ -191,12 +194,12 @@
     "layout": "根下三个真目录：hello.hmoca 是这一侧唯一写出来的程序，它打印的那一行「緋凰·恋語 ready: 14」就是 first-program 那条的判据；tools/ 是这一侧自己的尺子；design/ 是地图与语言账。没有产物目录 —— 这一侧现在不产出二进制，它借 HMYR 仓库的启动器跑源码，而那张借据写在 sdk 那条目标里。",
     "entries": {
       "hello.hmoca": "第一个程序：一行字，而它是整个 SDK 的第一条判据",
-      "tools/": "这一侧自己的尺子与入口：first-program.mjs（借来的第一行字）、runtime.mjs（找运行时）、hmyr.mjs（入口）、tooling-check.mjs（工具链第一件的尺子，10 项）",
+      "tools/": "这一侧自己的尺子与入口：first-program.mjs（借来的第一行字）、runtime.mjs（找运行时）、hmyr.mjs（入口）、tooling-check.mjs（工具链的尺子，10 项）、manifest.mjs（目录清单与核对）、manifest-check.mjs（清单的尺子，11 项）",
       "design/": "PLAN.json 与 LANGS.txt：目标网络与语言账"
     }
   },
   "status": {
-    "summary": "十个目标里一个的判据跑过并通过（first-program），工具链第一件也立了自己的尺子（tooling-check 10 项）；七个前提到齐只差做完；一个 blocked（domains，等 HMYR 能读写、以及一个数值内核）；项目级那一条是 sdk，它自己的判据写着「一个人能用 HMYR 写程序而不碰 JavaScript」——今天不成立，运行时仍是借来的 JavaScript 启动器。",
+    "summary": "十个目标里一个的判据跑过并通过（first-program），工具链立了自己的尺子（tooling-check 10 项、manifest-check 11 项）；七个前提到齐只差做完；一个 blocked（domains，等 HMYR 能读写、以及一个数值内核）；项目级那一条是 sdk，它自己的判据写着「一个人能用 HMYR 写程序而不碰 JavaScript」——今天不成立，运行时仍是借来的 JavaScript 启动器。",
     "asOf": "2026-12-28",
     "metrics": {
       "goalsDone": 1,

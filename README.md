@@ -63,9 +63,11 @@ hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D
                 两者现在互锁：库要用语言的内部形状，改一处会牵动另一处。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
-                2026-12-28 第一件到了：tools/runtime.mjs 是唯一知道去哪儿找运行时
-                的地方，tools/hmyr.mjs 是入口，tools/tooling-check.mjs 是它自己的
-                尺子（10 项）。打包、清单、发布、检查那一整批还没搬。
+                2026-12-28 到的：tools/runtime.mjs 是唯一知道去哪儿找运行时的地方，
+                tools/hmyr.mjs 是入口，tools/tooling-check.mjs 是它的尺子（10 项）；
+                tools/manifest.mjs 给一个程序目录出清单（路径、大小、sha256）并双向
+                核对，tools/manifest-check.mjs 是清单的尺子（11 项）。还缺：打包、发布，
+                以及面向源码的检查。
     验收        这一条最要紧。仓库的 test/ 验的是语言，不是这个 SDK。
                 搬进来的东西如果没有自己的验收，就等于没有尺子。
 

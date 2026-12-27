@@ -96,18 +96,20 @@
 
   四个文件、二百八十六行，可执行十五行。改之前先核盘上有什么。
 
-2026-12-28 补记（工具链第一件）
+2026-12-28 补记（工具链的两件：找运行时、出清单）
 --------------------------------------------------------------------
 
-  盘上实测（这一侧第一次有自己写的可执行工具）：
+  盘上实测：
 
       hello.hmoca         1 个文件     16 行
-      tools/*.mjs         4 个文件   282 行   first-program, runtime, hmyr, tooling-check
-      README.md           1 个文件   119 行
-      design/PLAN.json    1 个文件   226 行
+      tools/*.mjs         6 个文件   550 行   first-program.mjs, runtime.mjs, hmyr.mjs, tooling-check.mjs, manifest.mjs, manifest-check.mjs
+      README.md           1 个文件   121 行
+      design/PLAN.json    1 个文件   229 行
 
-  轻量级（.mjs）从零变成四份，而它们量的还是借来的那一行字。三份新的（runtime.mjs、
-  hmyr.mjs、tooling-check.mjs）只做一件事：让「怎么找到运行时」不再写死在脚本里。
-  tools/runtime.mjs 是唯一知道 HMYR_RUNTIME / HMYR_HOME / PATH(hmyr-js) / 同级 himeyuri /
-  D:/himeyuri 这个顺序的地方；tools/tooling-check.mjs 是它们自己的尺子（10 项，判据跑在
-  临时 cwd 上，借不到运行时 skip 并以 0 退出）。这仍是 tooling 那一条的开头，不是终点。
+  轻量级（.mjs）现在有六份，而它们量的仍是借来的那一行字。两件新工具各带自己的尺子：
+  tools/runtime.mjs 是唯一知道去哪儿找运行时的地方（HMYR_RUNTIME / HMYR_HOME /
+  PATH(hmyr-js) / 同级 himeyuri / D:/himeyuri），tools/hmyr.mjs 是入口，二者由
+  tools/tooling-check.mjs 量（10 项，跑在临时 cwd；借不到运行时 skip 并以 0 退出）。
+  tools/manifest.mjs 给一个程序目录出清单（路径、大小、sha256；双向核对），格式
+  hmyr-manifest-1；tools/manifest-check.mjs 是它的尺子（11 项，不依赖运行时）。
+  仍缺：打包、发布，以及面向源码的检查。

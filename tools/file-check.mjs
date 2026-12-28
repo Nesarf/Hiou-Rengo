@@ -147,20 +147,77 @@ ok("读取没给文件名：错误并退出 1",
     && 空出.includes("Kohane 要读哪一份呢"),
   "退出 " + 空.status + " · " + 空出.slice(0, 180));
 
+// 写文件：新建、拒绝覆盖、明确覆盖、路径守卫、缺内容、缺上级目录。
+const 新路 = path.join(临, "新建.txt");
+const 写新 = runText("写文件 新建.txt 你好 世界");
+const 写新出 = String(写新.stdout || "");
+ok("写文件 新建.txt 你好 世界：write 命令、新建模式、字数与文件内容",
+  写新.status === 0
+    && 写新出.includes("意图 写文件")
+    && 写新出.includes("命令 write")
+    && 写新出.includes("路径 新建.txt")
+    && 写新出.includes("模式 新建")
+    && 写新出.includes("字数 5")
+    && fs.existsSync(新路)
+    && fs.readFileSync(新路, "utf8") === "你好 世界"
+    && 写新出.includes("Kohane 写好啦"),
+  "退出 " + 写新.status + " · " + 写新出.slice(0, 240));
+
+const 写旧 = runText("写文件 短文.txt 覆盖我");
+const 写旧出 = String(写旧.stdout || "");
+ok("已有文件默认拒绝覆盖：退出 1，原内容还在",
+  写旧.status === 1
+    && 写旧出.includes("错误 文件已存在（要覆盖请用「覆盖写入」）：短文.txt")
+    && fs.readFileSync(path.join(临, "短文.txt"), "utf8").includes("第一行"),
+  "退出 " + 写旧.status + " · " + 写旧出.slice(0, 220));
+
+const 写覆 = runText("覆盖写 新建.txt 再见");
+const 写覆出 = String(写覆.stdout || "");
+ok("覆盖写 新建.txt 再见：覆盖模式与内容替换",
+  写覆.status === 0
+    && 写覆出.includes("模式 覆盖")
+    && 写覆出.includes("字数 2")
+    && fs.readFileSync(新路, "utf8") === "再见",
+  "退出 " + 写覆.status + " · " + 写覆出.slice(0, 200));
+
+const 写越 = runText("写文件 ../越界.txt 内容");
+ok("写文件的路径守卫拒绝 ..：退出 1",
+  写越.status === 1
+    && String(写越.stdout || "").includes("错误 路径必须是当前目录下的相对路径"),
+  "退出 " + 写越.status + " · " + String(写越.stdout || "").slice(0, 200));
+
+const 写空 = runText("写文件 空内容.txt");
+ok("写文件没给内容：退出 1，不落盘",
+  写空.status === 1
+    && String(写空.stdout || "").includes("错误 没有给要写的内容")
+    && !fs.existsSync(path.join(临, "空内容.txt")),
+  "退出 " + 写空.status + " · " + String(写空.stdout || "").slice(0, 200));
+
+const 写父 = runText("写文件 无此目录/x.txt 内容");
+ok("写文件缺上级目录：退出 1，指明缺的是哪一层",
+  写父.status === 1
+    && String(写父.stdout || "").includes("错误 上级目录不存在：无此目录"),
+  "退出 " + 写父.status + " · " + String(写父.stdout || "").slice(0, 200));
+
 // Myon 行协议里的同一条文件命令：宿主继承调用者的 cwd，临时目录里的「测试」才找得到。
 const 宿主 = spawnSync(process.execPath, [HOST, "--时", "8", "--年", "2026", "--月", "12", "--日", "28", "--源", "tester"], {
-  cwd: 临, encoding: "utf8", timeout: 120000, input: "列出 测试 目录\n读取 短文.txt\n",
+  cwd: 临, encoding: "utf8", timeout: 120000, input: "列出 测试 目录\n读取 短文.txt\n写文件 宿主写.txt 来自Myon\n",
 });
 const 宿主出 = String(宿主.stdout || "");
-ok("Myon 行协议里两行文件命令各成一块",
+const 宿主写路 = path.join(临, "宿主写.txt");
+ok("Myon 行协议里三行文件命令各成一块",
   宿主.status === 0
     && 宿主出.includes("myon> 列出 测试 目录")
     && 宿主出.includes("意图 列目录")
     && 宿主出.includes("数量 3")
     && 宿主出.includes("myon> 读取 短文.txt")
     && 宿主出.includes("意图 读文件")
-    && 宿主出.includes("行数 3"),
-  "退出 " + 宿主.status + " · " + 宿主出.slice(0, 240));
+    && 宿主出.includes("行数 3")
+    && 宿主出.includes("myon> 写文件 宿主写.txt 来自Myon")
+    && 宿主出.includes("意图 写文件")
+    && fs.existsSync(宿主写路)
+    && fs.readFileSync(宿主写路, "utf8") === "来自Myon",
+  "退出 " + 宿主.status + " · " + 宿主出.slice(0, 300));
 
 fs.rmSync(临, { recursive: true, force: true });
 console.log("");

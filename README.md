@@ -13,16 +13,16 @@
 --------------------------------------------------------------------
 
     hello.hmoca    第一个程序。它存在的理由是「这里能写程序」这句话要有证据。
-    lib/nl.hmoca   自然语言入口命令行外壳：寒暄、绘图、列目录、读文件（零模型，HMYR 写）；
+    lib/nl.hmoca   自然语言入口命令行外壳：寒暄、绘图、列目录、读文件、写文件（零模型，HMYR 写）；
                    规格在 design/NL.txt，判据是 tools/nl-check.mjs。
     lib/expr.hmoca 表达式解析求值与字符网格绘图（HMYR 写）；判据是 tools/expr-check.mjs。
-    lib/filecmd.hmoca 路径守卫、排序的列目录与读文件（只读，FC_ 前缀）；
+    lib/filecmd.hmoca 路径守卫、排序的列目录、读文件与写文件（FC_ 前缀；写文件默认不覆盖）；
                    判据是 tools/file-check.mjs。
-    lib/nl_core.hmoca 应答装配内核（不带 main）：四类意图、list / read 登记、NL_处理 返回 {码, 文}；
+    lib/nl_core.hmoca 应答装配内核（不带 main）：五类意图、list / read / write 登记、NL_处理 返回 {码, 文}；
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
     tools/myon.mjs   开发机上的 Myon 宿主原型：stdin 逐行读，myon> 回声 + 应答块；
     tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-、
-                   -[列出 lib 目录]-、-[读取 hello.hmoca]-。
+                   -[列出 lib 目录]-、-[读取 hello.hmoca]-、-[写文件 演示.txt 你好]-。
 
 盘上能跑的东西不再只有 hello 一份；账在 design/PLAN.json。
 
@@ -73,6 +73,8 @@
 列目录（「列出 路径 目录」「看看 路径 里有什么」）与读文件（「读取 路径」
 「读一下 路径」）只读：路径只许当前工作目录下的相对路径（拒绝 ..、绝对路径与
 盘符），读文件最多显示前 20 行并写明截断，错误退出 1。
+写入（「写文件 路径 内容」新建，「覆盖写入 路径 内容」「覆盖写 路径 内容」才覆盖）：
+路径守卫同上，内容允许带空格，没有内容或上级目录不存在时退出 1，已有文件默认拒绝覆盖。
 入口走 --compile（字节码 VM）：解释那条路的默认步限五百万，而引入表达式库在
 自举解释器里就要约八百万步。tools/myon.mjs 是开发机上的 Myon 宿主原型（不是
 YNOK 里汇编的 Myon 本体）：每读一行非空文本，打一行 myon> 回声与一整块应答；
@@ -104,7 +106,9 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 第三格：nl_core.hmoca 抽出 NL_处理，lib/myon.hmoca 给出 Myon 行协议，
                 tools/myon.mjs 是开发机宿主原型。第四格：lib/filecmd.hmoca 做只读文件命令，
                 注册表再登记 list 与 read（路径守卫、排序、20 行截断、file 效果沿链声明）；
-                YNOK 里的 Myon 本体仍未接，真实天气源、完整黄历数据包、写/删/测试命令、
+                第五格：同一库加入写文件命令（写文件默认拒绝覆盖，覆盖写要明说；父目录须存在；
+                内容里的问候词不再把整句抢成寒暄），注册表登记 write，file-check 19 项全过；
+                YNOK 里的 Myon 本体仍未接，真实天气源、完整黄历数据包、删/测试命令、
                 Lycoris 接入与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。

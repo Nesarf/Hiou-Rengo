@@ -325,8 +325,8 @@ run.mjs exit 0，二趟 save survived 与 HIREN删落盘 都通过。写路径�
 run_remove_test 先在内存删 docs/inner.txt，随后落盘 docs 目录页会把删除带到盘上。
 
 save / slurp 两个底层内置现在也走 UTF-8（write_text / read_text 退成薄转发），所以 HIREN
-的写读探针直接验它们；YNOK 的 loader 加第六批，stage2 上限从 320 抬到 384（实占 323、
-余 61 扇区）。
+的写读探针直接验它们；YNOK 的 loader 加第六批，stage2 上限从 320 抬到 384（实占 324、
+余 60 扇区）。
 
 真实时钟已接：YNOK 的 rtc_datetime 读时/日/月/年（等 UIP、BCD 折二进制、12 小时制折
 回 24），.ask_at 把文本与四个数交给 MY_LineAt；run.mjs 按主机当前小时（含相邻小时）校验
@@ -336,12 +336,17 @@ save / slurp 两个底层内置现在也走 UTF-8（write_text / read_text 退�
 收一行 ASCII，转 UTF-16 后交给 MY_LineAt；run.mjs 看到 ready 送「hi」回车，并等
 hiren kbd end 才让宿主循环收手。键盘块判据要求 line hi 与未识别/未登记。
 
-仍欠：文件数据扇区在覆盖/删除后不回收；Lycoris 入口、离线天气未接。
+文件数据扇区在覆盖/删除后回收：YNOK 超级块 +32 为空闲链头，fs_write_file 先弹链、链空
+才从尾部取，覆盖写与 delete_file 把 ≤512 字节的旧扇区放回链，save/delete_file 都写回
+超级块；run_reclaim_test 验删除后再写与覆盖后旧扇区都回到同一格（实测 1171）。save 编码
+后字节上限 512（单扇区不变量）。stage2 实占 324 扇区、余 60。
+
+仍欠：Lycoris 入口、离线天气未接。
 
 后续格
 --------------------------------------------------------------------
 
-剩下的是两条线：Lycoris 的同一入口、文件数据扇区回收。
+剩下的是两条线：Lycoris 的同一入口、离线天气。
     再往后：真实天气源、完整黄历数据包；
     本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

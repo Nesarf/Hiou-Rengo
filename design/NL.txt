@@ -316,9 +316,16 @@ is_dir（stat_type & 0x3F == 1）、read_dir（目录条目成字符串元组）
 Yunooka subdirectory ok），「列出 docs 目录」得数量 4 与四条条目，「检查 hello.txt」得类型
 文件、字节 22；run.mjs 的 hiren成 要求这三段块，整套 exit 0。
 
-诚实边界：write_text / delete_file 尚未进 VM，所以 write / delete 未在 VM 验证；真实时钟、
-按键事件到一行文本、Lycoris 入口未接；天气是离线样例；slurp 只认 UTF-16LE（BOM）与单字节
-文本，UTF-8 文件在 VM 里仍会读错，read_text 的编码参数被忽略。
+写/删也已经进了 VM：write_text 复用 save 并把它 1/0 的成功标志换回字符数（save_as_len /
+save_chars）；delete_file 直接指向既有 remove（返回 1/0）。探针用 docs/sub/hiren_note.txt：
+写 5 字、写后检查 5 字节、删除、删后再检查路径不存在；九段块齐，整套 run.mjs exit 0，二趟
+save survived 仍成立。写路径放在 docs/sub、避开 docs，是因为 run_remove_test 先在内存里删掉
+docs/inner.txt，随后落盘 docs 目录页会把这次删除带到盘上；写 docs/sub 只落 sub 的目录页。
+
+仍欠：覆盖写（save 只找空槽新建，同名的第二次会造第二条同名条目，未验）；delete 只改内存
+不落盘（重启会回来）；save 只压 UTF-16 码元的低字节，非 ASCII 会走样；slurp 只认
+UTF-16LE（BOM）与单字节文本，UTF-8 读取仍会错，read_text 的编码参数被忽略；真实时钟、按键
+事件到一行文本、Lycoris 入口、离线天气仍未接。
 
 后续格
 --------------------------------------------------------------------

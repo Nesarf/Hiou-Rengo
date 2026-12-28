@@ -332,12 +332,16 @@ save / slurp 两个底层内置现在也走 UTF-8（write_text / read_text 退�
 回 24），.ask_at 把文本与四个数交给 MY_LineAt；run.mjs 按主机当前小时（含相邻小时）校验
 问候。实测 23 点探针得「夜深了」，固定 8 点的 MY_Line 会露馅。
 
-仍欠：文件数据扇区在覆盖/删除后不回收；按键事件到一行文本、Lycoris 入口、离线天气未接。
+按键事件到一行文本也已接：run_myon_hiren_test 末尾打印 hiren kbd ready，read_line_keys
+收一行 ASCII，转 UTF-16 后交给 MY_LineAt；run.mjs 看到 ready 送「hi」回车，并等
+hiren kbd end 才让宿主循环收手。键盘块判据要求 line hi 与未识别/未登记。
+
+仍欠：文件数据扇区在覆盖/删除后不回收；Lycoris 入口、离线天气未接。
 
 后续格
 --------------------------------------------------------------------
 
-剩下的是两条线：按键事件到一行文本、Lycoris 的同一入口。
+剩下的是两条线：Lycoris 的同一入口、文件数据扇区回收。
     再往后：真实天气源、完整黄历数据包；
     本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

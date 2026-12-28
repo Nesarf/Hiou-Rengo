@@ -77,7 +77,7 @@ design/NL.txt（本文档）。
   ・第一格时没有动作型命令；后续格已补绘图与只读文件命令（见第二、四格）；
   ・没有真实天气数据源与网络请求，天气只是调用方给的数据；
   ・黄历不是完整历法数据包，只有样例条目；
-  ・Myon 只有 HIREN 侧的行协议与开发机宿主原型；YNOK 里的 Myon 本体与 Lycoris 尚未接入；
+  ・第一格时 Myon 只有 HIREN 侧的行协议与开发机宿主原型；YNOK 侧的一参入口见第八格，Lycoris 仍未接入；
   ・没有本地模型；模型位置与准入规则沿用 Lycoris / KPB 的规划。
   ・README 与 PLAN 的 library / nl-entry 账目随这一格更新；library 仍是 open。
 
@@ -291,11 +291,32 @@ tools/file-check.mjs（29 项，2026-12-28 全过）：
   NL_处理 输出意图 / 人格 / 命令 / 路径 / Kohane 句。tools/file-check.mjs 扩到 29 项
   （新增删除五项，Myon 行协议扩成五行）。
 
+第八格：Myon 接进 YNOK 的虚拟机（2026-12-28）
+--------------------------------------------------------------------
+
+文件：lib/myon_vm.hmoca（MY_Line 一参入口，直接接 NL_处理）；tools/myon-pack.mjs
+（把入口与依赖编成 build/myon_vm.hmtn）。
+
+这一格做的是「一行输入 → 一整块应答」在 YNOK 的 VM 里真跑起来，而不是开发机原型：
+  ・YNOK 的 boot/stage2.asm 把 HMYR 字节码需要而原来缺的十四种操作码接上：赋值、存、
+    字段、大、假跳留、真跳留、小等、小、余、乘、不等、非、记录、组；并补值种类
+    tuple / record、字符串拼接、chr / ord / slice / floor 内置，以及记录字段与元组索引。
+  ・帧从每帧 8 槽扩到 36 槽、帧深 12，指令偏移表 1536 项；pre-read 从 63 扩到 127 扇区。
+  ・lib/myon_vm.hmoca 的 MY_Line 把文本交给 NL_处理（时间钉在 8:00、2026-12-28，天气空、
+    种子 1）：这是 VM 适配，不是另一个意图实现。
+  ・tools/myon-pack.mjs 用 HMYR 的 loader / 编译模块 / 合并程序产出 HMYRB 包；YNOK 的 build
+    以 --hiren 挂进 docs/hiren.hmtn，run.mjs 读宿主那一行、调 MY_Line、打整块并判据。
+  ・验收：宿主那一行（echo hello world）得「意图 未识别 / 命令 未登记」，探针「你好」得
+    「意图 寒暄 / 人格 kohane/1 / 命令 greet」以及日期、天气、黄历；整套 run.mjs exit 0。
+
+诚实边界：真实时钟、按键事件到一行文本、file 类命令落到客人盘的路径语义仍缺；天气仍是
+离线样例；Lycoris 的同一入口未接。文件命令的 ABI 已在 HIREN 侧有判据，但 VM 里当前只验
+了寒暄与未识别路径。
+
 后续格
 --------------------------------------------------------------------
 
-下一格仍是两条未接的线：把 Myon 行协议接进 YNOK 里那个 Myon（在 Myon 侧加一个
-    HMYR 包或内置把一行交给 lib/myon.hmoca，并把按键事件到一行文本那一段定下来），
+剩下的是三条线：真实时钟与按键事件到一行文本、file 类命令在客人盘上的路径语义，
     以及 Lycoris 的同一入口。再往后：真实天气源、完整黄历数据包；
     本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

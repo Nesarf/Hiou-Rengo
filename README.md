@@ -20,6 +20,8 @@
                    判据是 tools/file-check.mjs。
     lib/nl_core.hmoca 应答装配内核（不带 main）：七类意图、list / read / write / test / delete 登记、NL_处理 返回 {码, 文}；
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
+    lib/myon_vm.hmoca YNOK Myon 的一参入口（MY_Line，直接接 NL_处理，固定时钟用于 VM 适配）；
+    tools/myon-pack.mjs 把这份入口连同依赖编成 build/myon_vm.hmtn（YNOK 的 docs/hiren.hmtn）；
     tools/myon.mjs   开发机上的 Myon 宿主原型：stdin 逐行读，myon> 回声 + 应答块；
     tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-、
                    -[列出 lib 目录]-、-[读取 hello.hmoca]-、-[写文件 演示.txt 你好]-、-[检查 hello.hmoca]-、-[删除 演示.txt]-。
@@ -59,6 +61,7 @@
     node tools/nl-check.mjs
     node tools/expr-check.mjs
     node tools/myon-check.mjs
+    node tools/myon-pack.mjs
     node tools/file-check.mjs
     node tools/hmyr.mjs lib/nl.hmoca "早啊~" 8 2026 12 28 "晴，12°C" 0 1
     node tools/hmyr.mjs "-[早啊~]-" "晴，12°C"
@@ -81,7 +84,9 @@
 自举解释器里就要约八百万步。tools/myon.mjs 是开发机上的 Myon 宿主原型（不是
 YNOK 里汇编的 Myon 本体）：每读一行非空文本，打一行 myon> 回声与一整块应答；
 lib/myon.hmoca 是同一块的行协议入口（一行输入对 readline，整块文本对 write）；
-文件命令在宿主里按调用者当前目录解析。
+文件命令在宿主里按调用者当前目录解析。lib/myon_vm.hmoca 是 YNOK 虚拟机侧的一参入口
+（MY_Line），tools/myon-pack.mjs 把它编成 HMYRB 包，交给 YNOK 的 Myon 以「读一行、
+调 MY_Line、打整块」的方式验收。
 
 它不必站在语言仓库里也能找到运行时：先认 HMYR_RUNTIME 与 HMYR_HOME，再认 PATH 上的
 hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D:/himeyuri。找过哪些、
@@ -112,9 +117,12 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 内容里的问候词不再把整句抢成寒暄），注册表登记 write。
                 第六格：FC_查 与「检查 / 测试 路径」加入（只读，报告类型、文件字节数或目录条目数），
                 注册表登记 test。第七格：HMYR 补上 delete_file builtin 与 file 效果，同一库加入删除命令
-                （只删文件；目录、缺失、越界都拒绝），注册表登记 delete，file-check 29 项全过；
-                YNOK 里的 Myon 本体仍未接，真实天气源、完整黄历数据包、Lycoris 接入与本地模型仍缺，
-                library 仍 open。
+                （只删文件；目录、缺失、越界都拒绝），注册表登记 delete，file-check 29 项全过。
+                第八格：lib/myon_vm.hmoca 给出 YNOK Myon 的一参入口（MY_Line），tools/myon-pack.mjs
+                编成 HMYRB 包；YNOK 的 VM 补齐 HIREN 所需的字符串/记录/元组与内置后，启动测试读一行、
+                调 MY_Line、打整块（宿主行得「未识别」，探针「你好」得「寒暄 / 人格 kohane/1 /
+                命令 greet」）。真实时钟、按键事件到一行文本、文件命令落到客人盘与 Lycoris 入口仍缺；
+                真实天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

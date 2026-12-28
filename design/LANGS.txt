@@ -116,3 +116,24 @@
   可执行程序现有两份：hello.hmoca（形状证据）与 lib/nl.hmoca（自然语言入口第一格：
   寒暄应答装配的零模型原型，kohane/1 默认人格，默认天气+黄历、可选塔罗）。
   语言仓库那四十三件原件没有搬过来，这一侧有的是等价物；签名仍未做。
+
+2026-12-28 补记·第二格（表达式求值与绘图）
+--------------------------------------------------------------------
+
+  盘上实测（含空行）：
+
+      hello.hmoca         1 个文件     16 行
+      lib/nl.hmoca        1 个文件    317 行
+      lib/expr.hmoca      1 个文件    492 行
+      tools/*.mjs         15 个文件  1396 行
+      README.md           1 个文件    147 行
+      design/NL.txt       1 个文件    162 行
+      design/PLAN.json    1 个文件    300 行
+
+  轻量级（.mjs）十五份，多了 tools/expr-check.mjs（13 项）。验收入口现在跑
+  八把尺子（first-program、tooling-check、manifest-check、package-check、
+  release-check、check-check、nl-check、expr-check）。HMYR 写的库三份：
+  lib/nl.hmoca（自然语言入口：寒暄与 plot 调度）、lib/expr.hmoca（表达式解析
+  求值与 61×21 字符网格）。hmyr.mjs 的自然语言入口 -[文本]- 走 --compile：
+  字节码 VM 步限五千万足够；解释模式的五百万在自举解释器里连引入表达式库都
+  不够（实测约八百万步）。

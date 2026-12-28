@@ -18,7 +18,9 @@ const ok = (label, condition, detail = "") => {
   else { failed++; console.log("  不通过  " + label + (detail ? "  " + detail : "")); }
 };
 
-const run = (...args) => spawnSync(process.execPath, [HMYR, SRC, ...args], {
+// 走 --compile：解释那条路默认步限五百万，而引入 expr.hmoca 本身在自举解释器里
+// 就要约八百万步。编译入口（字节码 VM，步限五千万）跑得动同一份源码。
+const run = (...args) => spawnSync(process.execPath, [HMYR, "--compile", SRC, ...args], {
   cwd: ROOT, encoding: "utf8", timeout: 120000,
 });
 

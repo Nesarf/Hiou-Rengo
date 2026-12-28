@@ -13,8 +13,10 @@
 --------------------------------------------------------------------
 
     hello.hmoca    第一个程序。它存在的理由是「这里能写程序」这句话要有证据。
-    lib/nl.hmoca   自然语言入口第一格：寒暄应答装配的零模型原型（HMYR 写）；
+    lib/nl.hmoca   自然语言入口：寒暄应答装配与 plot 命令调度，零模型（HMYR 写）；
                    规格在 design/NL.txt，判据是 tools/nl-check.mjs。
+    lib/expr.hmoca 表达式解析求值与字符网格绘图（HMYR 写）；判据是 tools/expr-check.mjs。
+    tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-。
 
 盘上能跑的东西不再只有 hello 一份；账在 design/PLAN.json。
 
@@ -49,10 +51,16 @@
     node tools/release.mjs <目录> --out dist --version 1.0.0
     node tools/acceptance.mjs
     node tools/nl-check.mjs
+    node tools/expr-check.mjs
     node tools/hmyr.mjs lib/nl.hmoca "早啊~" 8 2026 12 28 "晴，12°C" 0 1
+    node tools/hmyr.mjs "-[早啊~]-" "晴，12°C"
+    node tools/hmyr.mjs "-[渲染一个(x³-9x)/x!的图像]-"
 
-自然语言入口第一格（零模型）的用法见 design/NL.txt；最后一条命令在终端里
-会打印 Kohane 首答、天气、黄历与结构化行。
+自然语言入口（零模型）的用法见 design/NL.txt：-[文本]- 入口用本机时钟补齐
+日期与时段，天气可由第二个参数传入（不给就降级为取不到）；寒暄打印 Kohane
+首答、天气与黄历，绘图打印命令、表达式、范围、采样、点数统计与字符网格。
+入口走 --compile（字节码 VM）：解释那条路的默认步限五百万，而引入表达式库在
+自举解释器里就要约八百万步。
 
 它不必站在语言仓库里也能找到运行时：先认 HMYR_RUNTIME 与 HMYR_HOME，再认 PATH 上的
 hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D:/himeyuri。找过哪些、
@@ -74,8 +82,9 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
     标准库      仓库里的 self/*.hmyr 是语言的实现，不是给写程序的人的库。
                 两者现在互锁：库要用语言的内部形状，改一处会牵动另一处。
                 2026-12-28 第一格：lib/nl.hmoca 是这一侧第一份用 HMYR 写的库
-                原型（自然语言入口的寒暄应答装配，零模型）；命令注册表、真实
-                天气源、完整黄历数据包与 Myon/Lycoris 接入仍缺，library 仍 open。
+                原型（自然语言入口的寒暄应答装配，零模型）。第二格：lib/expr.hmoca
+                做表达式解析求值与字符网格绘图，nl.hmoca 的注册表登记 greet 与 plot；
+                真实天气源、完整黄历数据包、Myon/Lycoris 接入与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、
@@ -85,8 +94,8 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 语言仓库那四十三件原件也没搬 —— 这一侧有的是等价物，不是复制品。
     验收        这一条做完了（2026-12-28）：这一侧有的每一样都有自己的尺子 ——
                 first-program 量借来的启动器，tooling-check、manifest-check、
-                package-check、release-check、check-check、nl-check 各管一件；一个入口
-                node tools/acceptance.mjs 跑七把尺子，退出码非零就是红。
+                package-check、release-check、check-check、nl-check、expr-check 各管一件；
+                一个入口 node tools/acceptance.mjs 跑八把尺子，退出码非零就是红。
 
 一期的判据只有一条：上面那条命令跑得出那一行字。它现在成立。
 

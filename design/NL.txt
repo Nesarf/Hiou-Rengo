@@ -141,7 +141,8 @@ tools/myon-check.mjs（判据）。
     接上去；按键事件到一行文本的路也没有接（INPUT.txt 的四字段事件仍只在
     规划与键盘那几处）。
   ・tools/myon.mjs 是开发机原型，不是窗口或像素显示；没有分节渲染、没有事件流。
-  ・Lycoris 的同一入口未接。
+  ・Lycoris 的同一入口当时未接（后已接 LY_LineAt 行协议入口；准入检定仍按
+    design/LYCORIS.txt 未建）。
 
 第四格：只读文件命令（list / read，2026-12-28 已落盘）
 --------------------------------------------------------------------
@@ -294,8 +295,9 @@ tools/file-check.mjs（29 项，2026-12-28 全过）：
 第八格：Myon 接进 YNOK 的虚拟机（2026-12-28）
 --------------------------------------------------------------------
 
-文件：lib/myon_vm.hmoca（MY_Line 固定时钟入口、MY_LineAt 真时钟入口，直接接
-NL_处理）；tools/myon-pack.mjs（把入口与依赖编成 build/myon_vm.hmtn）。
+文件：lib/myon_vm.hmoca（MY_Line 固定时钟入口、MY_LineAt 真时钟入口、LY_LineAt
+Lycoris 输入侧同形入口，直接接 NL_处理）；tools/myon-pack.mjs（把入口与依赖编成
+build/myon_vm.hmtn）。
 
 这一格做的是「一行输入 → 一整块应答」在 YNOK 的 VM 里真跑起来，而不是开发机原型：
   ・YNOK 的 boot/stage2.asm 把 HMYR 字节码需要而原来缺的十四种操作码接上：赋值、存、
@@ -304,7 +306,8 @@ NL_处理）；tools/myon-pack.mjs（把入口与依赖编成 build/myon_vm.hmtn
   ・帧从每帧 8 槽扩到 36 槽、帧深 12，指令偏移表 1536 项；pre-read 从 63 扩到 127 扇区。
   ・lib/myon_vm.hmoca 的 MY_Line 把文本交给 NL_处理（时间钉在 8:00、2026-12-28，天气空、
     种子 1）：这是 VM 适配，不是另一个意图实现。MY_LineAt(文本,时,年,月,日) 是同一
-    实现的真时钟入口，由 YNOK 的 rtc_datetime 读数经 .ask_at 传入。
+    实现的真时钟入口，由 YNOK 的 rtc_datetime 读数经 .ask_at 传入。LY_LineAt 与它同形，
+    是 Lycoris 输入侧的同一行协议入口（准入检定未建）。
   ・tools/myon-pack.mjs 用 HMYR 的 loader / 编译模块 / 合并程序产出 HMYRB 包；YNOK 的 build
     以 --hiren 挂进 docs/hiren.hmtn，run.mjs 读宿主那一行、调 MY_Line、打整块并判据。
   ・验收：宿主那一行（echo hello world）得「意图 未识别 / 命令 未登记」，探针「你好」得
@@ -341,12 +344,17 @@ hiren kbd end 才让宿主循环收手。键盘块判据要求 line hi 与未识
 超级块；run_reclaim_test 验删除后再写与覆盖后旧扇区都回到同一格（实测 1171）。save 编码
 后字节上限 512（单扇区不变量）。stage2 实占 324 扇区、余 60。
 
-仍欠：Lycoris 入口、离线天气未接。
+Lycoris 输入侧行协议入口已接：lib/myon_vm.hmoca 增 LY_LineAt(文本, 时, 年, 月, 日)，
+与 MY_LineAt 同形、同一包（67 函数、32640 字节）；YNOK 的 run_myon_hiren_test 再用
+.ask_ly 按名字找到它并调用，打出 lycoris entry 块；run.mjs 要求意图寒暄、人格 kohane/1、
+命令 greet。Lycoris 的准入检定（测试库、三态、记录与签名）仍按 design/LYCORIS.txt 未建。
+
+仍欠：Lycoris 的准入检定（入口已接）、离线天气未接。
 
 后续格
 --------------------------------------------------------------------
 
-剩下的是两条线：Lycoris 的同一入口、离线天气。
+剩下的是两条线：Lycoris 的准入检定、离线天气。
     再往后：真实天气源、完整黄历数据包；
     本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

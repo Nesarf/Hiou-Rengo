@@ -39,7 +39,8 @@ try {
   fs.mkdirSync(path.dirname(输出), { recursive: true });
   fs.writeFileSync(输出, 字节);
   const 名 = [...程序.函数族.keys()];
-  console.log("包 " + 输出 + "：" + 程序.函数族.size + " 个函数、" + 字节.length + " 字节；MY_Line " + (名.includes("MY_Line") ? "在" : "不在"));
+  console.log("包 " + 输出 + "：" + 程序.函数族.size + " 个函数、" + 字节.length + " 字节；MY_Line "
+    + (名.includes("MY_Line") ? "在" : "不在") + "，LY_LineAt " + (名.includes("LY_LineAt") ? "在" : "不在"));
 } catch (e) {
   console.error((e && e.code ? e.code + " " : "") + (e && e.message ? e.message : String(e)));
   process.exit(1);

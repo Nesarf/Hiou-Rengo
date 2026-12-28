@@ -11,3 +11,10 @@
 公开 函数 MY_LineAt(文本: String, 时: Int, 年: Int, 月: Int, 日: Int) -> String 效果串(file) {
   返回 NL_处理(文本, 时, 年, 月, 日, "", NL_要塔罗(文本), 1).文
 }
+
+// Lycoris 输入侧的行协议入口：与 Myon 共用 NL_处理，形状与 MY_LineAt 相同。
+// Lycoris 的准入检定（测试库、三态判定、记录与签名）仍按 design/LYCORIS.txt
+// 的规划未建；这里只把入口接上，不等同于补齐准入实现。
+公开 函数 LY_LineAt(文本: String, 时: Int, 年: Int, 月: Int, 日: Int) -> String 效果串(file) {
+  返回 NL_处理(文本, 时, 年, 月, 日, "", NL_要塔罗(文本), 1).文
+}

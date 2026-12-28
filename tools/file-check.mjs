@@ -199,13 +199,56 @@ ok("写文件缺上级目录：退出 1，指明缺的是哪一层",
     && String(写父.stdout || "").includes("错误 上级目录不存在：无此目录"),
   "退出 " + 写父.status + " · " + String(写父.stdout || "").slice(0, 200));
 
+// 检查 / 测试：看存在、类型与大小；只读，不改盘。
+const 查文 = runText("检查 短文.txt");
+const 查文出 = String(查文.stdout || "");
+ok("检查 短文.txt：test 命令、类型 文件、字节 30",
+  查文.status === 0
+    && 查文出.includes("意图 测试")
+    && 查文出.includes("命令 test")
+    && 查文出.includes("路径 短文.txt")
+    && 查文出.includes("类型 文件")
+    && 查文出.includes("字节 30")
+    && 查文出.includes("Kohane 这里是个文件"),
+  "退出 " + 查文.status + " · " + 查文出.slice(0, 220));
+
+const 查目 = runText("检查 测试");
+const 查目出 = String(查目.stdout || "");
+ok("检查 测试：类型 目录、条目 3",
+  查目.status === 0
+    && 查目出.includes("意图 测试")
+    && 查目出.includes("路径 测试")
+    && 查目出.includes("类型 目录")
+    && 查目出.includes("条目 3")
+    && 查目出.includes("Kohane 这里是个目录"),
+  "退出 " + 查目.status + " · " + 查目出.slice(0, 220));
+
+const 查无 = runText("测试 没有.txt");
+ok("测试不存在的路径：退出 1，写明路径不存在",
+  查无.status === 1
+    && String(查无.stdout || "").includes("错误 路径不存在：没有.txt")
+    && !String(查无.stdout || "").includes("类型 "),
+  "退出 " + 查无.status + " · " + String(查无.stdout || "").slice(0, 200));
+
+const 查空 = runText("检查");
+ok("检查没给路径：退出 1",
+  查空.status === 1
+    && String(查空.stdout || "").includes("错误 没有给路径"),
+  "退出 " + 查空.status + " · " + String(查空.stdout || "").slice(0, 200));
+
+const 查越 = runText("测试 ../越界.txt");
+ok("检查的路径守卫拒绝 ..：退出 1",
+  查越.status === 1
+    && String(查越.stdout || "").includes("错误 路径必须是当前目录下的相对路径"),
+  "退出 " + 查越.status + " · " + String(查越.stdout || "").slice(0, 200));
+
 // Myon 行协议里的同一条文件命令：宿主继承调用者的 cwd，临时目录里的「测试」才找得到。
 const 宿主 = spawnSync(process.execPath, [HOST, "--时", "8", "--年", "2026", "--月", "12", "--日", "28", "--源", "tester"], {
-  cwd: 临, encoding: "utf8", timeout: 120000, input: "列出 测试 目录\n读取 短文.txt\n写文件 宿主写.txt 来自Myon\n",
+  cwd: 临, encoding: "utf8", timeout: 120000, input: "列出 测试 目录\n读取 短文.txt\n写文件 宿主写.txt 来自Myon\n检查 短文.txt\n",
 });
 const 宿主出 = String(宿主.stdout || "");
 const 宿主写路 = path.join(临, "宿主写.txt");
-ok("Myon 行协议里三行文件命令各成一块",
+ok("Myon 行协议里四行文件命令各成一块",
   宿主.status === 0
     && 宿主出.includes("myon> 列出 测试 目录")
     && 宿主出.includes("意图 列目录")
@@ -216,8 +259,11 @@ ok("Myon 行协议里三行文件命令各成一块",
     && 宿主出.includes("myon> 写文件 宿主写.txt 来自Myon")
     && 宿主出.includes("意图 写文件")
     && fs.existsSync(宿主写路)
-    && fs.readFileSync(宿主写路, "utf8") === "来自Myon",
-  "退出 " + 宿主.status + " · " + 宿主出.slice(0, 300));
+    && fs.readFileSync(宿主写路, "utf8") === "来自Myon"
+    && 宿主出.includes("myon> 检查 短文.txt")
+    && 宿主出.includes("意图 测试")
+    && 宿主出.includes("字节 30"),
+  "退出 " + 宿主.status + " · " + 宿主出.slice(0, 360));
 
 fs.rmSync(临, { recursive: true, force: true });
 console.log("");

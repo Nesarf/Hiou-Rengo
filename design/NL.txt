@@ -294,8 +294,8 @@ tools/file-check.mjs（29 项，2026-12-28 全过）：
 第八格：Myon 接进 YNOK 的虚拟机（2026-12-28）
 --------------------------------------------------------------------
 
-文件：lib/myon_vm.hmoca（MY_Line 一参入口，直接接 NL_处理）；tools/myon-pack.mjs
-（把入口与依赖编成 build/myon_vm.hmtn）。
+文件：lib/myon_vm.hmoca（MY_Line 固定时钟入口、MY_LineAt 真时钟入口，直接接
+NL_处理）；tools/myon-pack.mjs（把入口与依赖编成 build/myon_vm.hmtn）。
 
 这一格做的是「一行输入 → 一整块应答」在 YNOK 的 VM 里真跑起来，而不是开发机原型：
   ・YNOK 的 boot/stage2.asm 把 HMYR 字节码需要而原来缺的十四种操作码接上：赋值、存、
@@ -303,7 +303,8 @@ tools/file-check.mjs（29 项，2026-12-28 全过）：
     tuple / record、字符串拼接、chr / ord / slice / floor 内置，以及记录字段与元组索引。
   ・帧从每帧 8 槽扩到 36 槽、帧深 12，指令偏移表 1536 项；pre-read 从 63 扩到 127 扇区。
   ・lib/myon_vm.hmoca 的 MY_Line 把文本交给 NL_处理（时间钉在 8:00、2026-12-28，天气空、
-    种子 1）：这是 VM 适配，不是另一个意图实现。
+    种子 1）：这是 VM 适配，不是另一个意图实现。MY_LineAt(文本,时,年,月,日) 是同一
+    实现的真时钟入口，由 YNOK 的 rtc_datetime 读数经 .ask_at 传入。
   ・tools/myon-pack.mjs 用 HMYR 的 loader / 编译模块 / 合并程序产出 HMYRB 包；YNOK 的 build
     以 --hiren 挂进 docs/hiren.hmtn，run.mjs 读宿主那一行、调 MY_Line、打整块并判据。
   ・验收：宿主那一行（echo hello world）得「意图 未识别 / 命令 未登记」，探针「你好」得
@@ -324,16 +325,19 @@ run.mjs exit 0，二趟 save survived 与 HIREN删落盘 都通过。写路径�
 run_remove_test 先在内存删 docs/inner.txt，随后落盘 docs 目录页会把删除带到盘上。
 
 save / slurp 两个底层内置现在也走 UTF-8（write_text / read_text 退成薄转发），所以 HIREN
-的写读探针直接验它们；YNOK 的 loader 加第六批，stage2 上限从 320 抬到 384（实占 322、
-余 62 扇区）。
+的写读探针直接验它们；YNOK 的 loader 加第六批，stage2 上限从 320 抬到 384（实占 323、
+余 61 扇区）。
 
-仍欠：文件数据扇区在覆盖/删除后不回收；真实时钟、按键事件到一行文本、Lycoris 入口、
-离线天气仍未接。
+真实时钟已接：YNOK 的 rtc_datetime 读时/日/月/年（等 UIP、BCD 折二进制、12 小时制折
+回 24），.ask_at 把文本与四个数交给 MY_LineAt；run.mjs 按主机当前小时（含相邻小时）校验
+问候。实测 23 点探针得「夜深了」，固定 8 点的 MY_Line 会露馅。
+
+仍欠：文件数据扇区在覆盖/删除后不回收；按键事件到一行文本、Lycoris 入口、离线天气未接。
 
 后续格
 --------------------------------------------------------------------
 
-剩下的是两条线：真实时钟与按键事件到一行文本、Lycoris 的同一入口。
+剩下的是两条线：按键事件到一行文本、Lycoris 的同一入口。
     再往后：真实天气源、完整黄历数据包；
     本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

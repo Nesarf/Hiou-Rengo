@@ -20,7 +20,7 @@
                    判据是 tools/file-check.mjs。
     lib/nl_core.hmoca 应答装配内核（不带 main）：七类意图、list / read / write / test / delete 登记、NL_处理 返回 {码, 文}；
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
-    lib/myon_vm.hmoca YNOK Myon 的一参入口（MY_Line，直接接 NL_处理，固定时钟用于 VM 适配）；
+    lib/myon_vm.hmoca YNOK Myon 的入口（MY_Line 固定时钟，MY_LineAt 由宿主传时、年、月、日）；
     tools/myon-pack.mjs 把这份入口连同依赖编成 build/myon_vm.hmtn（YNOK 的 docs/hiren.hmtn）；
     tools/myon.mjs   开发机上的 Myon 宿主原型：stdin 逐行读，myon> 回声 + 应答块；
     tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-、
@@ -85,8 +85,8 @@
 YNOK 里汇编的 Myon 本体）：每读一行非空文本，打一行 myon> 回声与一整块应答；
 lib/myon.hmoca 是同一块的行协议入口（一行输入对 readline，整块文本对 write）；
 文件命令在宿主里按调用者当前目录解析。lib/myon_vm.hmoca 是 YNOK 虚拟机侧的一参入口
-（MY_Line），tools/myon-pack.mjs 把它编成 HMYRB 包，交给 YNOK 的 Myon 以「读一行、
-调 MY_Line、打整块」的方式验收。
+（MY_Line 固定时钟；MY_LineAt 由宿主传时、年、月、日），tools/myon-pack.mjs 把它
+编成 HMYRB 包，交给 YNOK 的 Myon 以「读一行、调入口、打整块」的方式验收。
 
 它不必站在语言仓库里也能找到运行时：先认 HMYR_RUNTIME 与 HMYR_HOME，再认 PATH 上的
 hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D:/himeyuri。找过哪些、
@@ -118,7 +118,7 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 第六格：FC_查 与「检查 / 测试 路径」加入（只读，报告类型、文件字节数或目录条目数），
                 注册表登记 test。第七格：HMYR 补上 delete_file builtin 与 file 效果，同一库加入删除命令
                 （只删文件；目录、缺失、越界都拒绝），注册表登记 delete，file-check 29 项全过。
-                第八格：lib/myon_vm.hmoca 给出 YNOK Myon 的一参入口（MY_Line），tools/myon-pack.mjs
+                第八格：lib/myon_vm.hmoca 给出 YNOK Myon 的入口（MY_Line / MY_LineAt），tools/myon-pack.mjs
                 编成 HMYRB 包；YNOK 的 VM 补齐 HIREN 所需的字符串/记录/元组与内置后，启动测试读一行、
                 调 MY_Line、打整块（宿主行得「未识别」，探针「你好」得「寒暄 / 人格 kohane/1 /
                 命令 greet」）。只读与写文件命令都在 VM 里跑通：列 docs、检查 hello.txt，写入
@@ -127,8 +127,9 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 共十段块；delete_file 的父目录页落盘，二趟仍是「模式 新建」并删除成功；run.mjs
                 exit 0，二趟 save survived 通过。save / slurp 底层也已走 UTF-8（write_text /
                 read_text 退成薄转发）；YNOK 的 loader 加第六批，stage2 上限 320→384（实占 322）。
-                真实时钟、按键事件到一行文本与 Lycoris 入口仍缺；真实天气源、完整黄历数据包与
-                本地模型仍缺，library 仍 open。
+                真实时钟已接：YNOK 读 RTC 的时/日/月/年，经 MY_LineAt 传入，run.mjs 按主机
+                当前小时校验问候；按键事件到一行文本与 Lycoris 入口仍缺；真实天气源、完整
+                黄历数据包与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

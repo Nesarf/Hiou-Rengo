@@ -13,16 +13,16 @@
 --------------------------------------------------------------------
 
     hello.hmoca    第一个程序。它存在的理由是「这里能写程序」这句话要有证据。
-    lib/nl.hmoca   自然语言入口命令行外壳：寒暄、绘图、列目录、读文件、写文件、检查（零模型，HMYR 写）；
+    lib/nl.hmoca   自然语言入口命令行外壳：寒暄、绘图、列目录、读文件、写文件、检查、删除（零模型，HMYR 写）；
                    规格在 design/NL.txt，判据是 tools/nl-check.mjs。
     lib/expr.hmoca 表达式解析求值与字符网格绘图（HMYR 写）；判据是 tools/expr-check.mjs。
-    lib/filecmd.hmoca 路径守卫、排序的列目录、读文件、写文件与检查（FC_ 前缀；写文件默认不覆盖）；
+    lib/filecmd.hmoca 路径守卫、排序的列目录、读文件、写文件、检查与删除（FC_ 前缀；写文件默认不覆盖）；
                    判据是 tools/file-check.mjs。
-    lib/nl_core.hmoca 应答装配内核（不带 main）：六类意图、list / read / write / test 登记、NL_处理 返回 {码, 文}；
+    lib/nl_core.hmoca 应答装配内核（不带 main）：七类意图、list / read / write / test / delete 登记、NL_处理 返回 {码, 文}；
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
     tools/myon.mjs   开发机上的 Myon 宿主原型：stdin 逐行读，myon> 回声 + 应答块；
     tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-、
-                   -[列出 lib 目录]-、-[读取 hello.hmoca]-、-[写文件 演示.txt 你好]-、-[检查 hello.hmoca]-。
+                   -[列出 lib 目录]-、-[读取 hello.hmoca]-、-[写文件 演示.txt 你好]-、-[检查 hello.hmoca]-、-[删除 演示.txt]-。
 
 盘上能跑的东西不再只有 hello 一份；账在 design/PLAN.json。
 
@@ -76,6 +76,7 @@
 写入（「写文件 路径 内容」新建，「覆盖写入 路径 内容」「覆盖写 路径 内容」才覆盖）：
 路径守卫同上，内容允许带空格，没有内容或上级目录不存在时退出 1，已有文件默认拒绝覆盖。
 检查（「检查 路径」「测试 路径」）：只读，报告类型；文件给字节数，目录给条目数，不存在的路径退出 1。
+删除（「删除 路径」「删除文件 路径」「删掉 路径」）：只删文件，目录、不存在的路径、越界路径都拒绝并退出 1。
 入口走 --compile（字节码 VM）：解释那条路的默认步限五百万，而引入表达式库在
 自举解释器里就要约八百万步。tools/myon.mjs 是开发机上的 Myon 宿主原型（不是
 YNOK 里汇编的 Myon 本体）：每读一行非空文本，打一行 myon> 回声与一整块应答；
@@ -110,8 +111,9 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 第五格：同一库加入写文件命令（写文件默认拒绝覆盖，覆盖写要明说；父目录须存在；
                 内容里的问候词不再把整句抢成寒暄），注册表登记 write。
                 第六格：FC_查 与「检查 / 测试 路径」加入（只读，报告类型、文件字节数或目录条目数），
-                注册表登记 test，file-check 24 项全过；YNOK 里的 Myon 本体仍未接，真实天气源、
-                完整黄历数据包、删除命令（缺 HMYR 的文件删除 builtin）、Lycoris 接入与本地模型仍缺，
+                注册表登记 test。第七格：HMYR 补上 delete_file builtin 与 file 效果，同一库加入删除命令
+                （只删文件；目录、缺失、越界都拒绝），注册表登记 delete，file-check 29 项全过；
+                YNOK 里的 Myon 本体仍未接，真实天气源、完整黄历数据包、Lycoris 接入与本地模型仍缺，
                 library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。

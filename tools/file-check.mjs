@@ -242,13 +242,52 @@ ok("检查的路径守卫拒绝 ..：退出 1",
     && String(查越.stdout || "").includes("错误 路径必须是当前目录下的相对路径"),
   "退出 " + 查越.status + " · " + String(查越.stdout || "").slice(0, 200));
 
+// 删除：删文件、缺失、目录、路径守卫、缺文件名。
+const 待删路 = path.join(临, "待删.txt");
+fs.writeFileSync(待删路, "待删\n", "utf8");
+const 删 = runText("删除 待删.txt");
+const 删出 = String(删.stdout || "");
+ok("删除 待删.txt：delete 命令、文件消失",
+  删.status === 0
+    && 删出.includes("意图 删除")
+    && 删出.includes("命令 delete")
+    && 删出.includes("路径 待删.txt")
+    && !fs.existsSync(待删路)
+    && 删出.includes("Kohane 删掉啦"),
+  "退出 " + 删.status + " · " + 删出.slice(0, 220));
+
+const 删无 = runText("删除 没有.txt");
+ok("删除不存在的路径：退出 1，写明文件不存在",
+  删无.status === 1
+    && String(删无.stdout || "").includes("错误 文件不存在：没有.txt"),
+  "退出 " + 删无.status + " · " + String(删无.stdout || "").slice(0, 200));
+
+const 删目 = runText("删除 测试");
+ok("删除目录被拒：退出 1，说明这是目录",
+  删目.status === 1
+    && String(删目.stdout || "").includes("错误 这是一个目录，不是文件：测试"),
+  "退出 " + 删目.status + " · " + String(删目.stdout || "").slice(0, 200));
+
+const 删越 = runText("删掉 ../越界.txt");
+ok("删除的路径守卫拒绝 ..：退出 1",
+  删越.status === 1
+    && String(删越.stdout || "").includes("错误 路径必须是当前目录下的相对路径"),
+  "退出 " + 删越.status + " · " + String(删越.stdout || "").slice(0, 200));
+
+const 删空 = runText("删除");
+ok("删除没给文件名：退出 1",
+  删空.status === 1
+    && String(删空.stdout || "").includes("错误 没有给文件名"),
+  "退出 " + 删空.status + " · " + String(删空.stdout || "").slice(0, 200));
+
 // Myon 行协议里的同一条文件命令：宿主继承调用者的 cwd，临时目录里的「测试」才找得到。
+fs.writeFileSync(path.join(临, "宿主删.txt"), "删\n", "utf8");
 const 宿主 = spawnSync(process.execPath, [HOST, "--时", "8", "--年", "2026", "--月", "12", "--日", "28", "--源", "tester"], {
-  cwd: 临, encoding: "utf8", timeout: 120000, input: "列出 测试 目录\n读取 短文.txt\n写文件 宿主写.txt 来自Myon\n检查 短文.txt\n",
+  cwd: 临, encoding: "utf8", timeout: 120000, input: "列出 测试 目录\n读取 短文.txt\n写文件 宿主写.txt 来自Myon\n检查 短文.txt\n删除 宿主删.txt\n",
 });
 const 宿主出 = String(宿主.stdout || "");
 const 宿主写路 = path.join(临, "宿主写.txt");
-ok("Myon 行协议里四行文件命令各成一块",
+ok("Myon 行协议里五行文件命令各成一块",
   宿主.status === 0
     && 宿主出.includes("myon> 列出 测试 目录")
     && 宿主出.includes("意图 列目录")
@@ -262,8 +301,11 @@ ok("Myon 行协议里四行文件命令各成一块",
     && fs.readFileSync(宿主写路, "utf8") === "来自Myon"
     && 宿主出.includes("myon> 检查 短文.txt")
     && 宿主出.includes("意图 测试")
-    && 宿主出.includes("字节 30"),
-  "退出 " + 宿主.status + " · " + 宿主出.slice(0, 360));
+    && 宿主出.includes("字节 30")
+    && 宿主出.includes("myon> 删除 宿主删.txt")
+    && 宿主出.includes("意图 删除")
+    && !fs.existsSync(path.join(临, "宿主删.txt")),
+  "退出 " + 宿主.status + " · " + 宿主出.slice(0, 420));
 
 fs.rmSync(临, { recursive: true, force: true });
 console.log("");

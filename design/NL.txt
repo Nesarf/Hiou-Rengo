@@ -230,7 +230,7 @@ tools/myon-check.mjs（13 项，2026-12-28 全过）：
   十三、--help 给出用法并以 0 退出。
 这条尺子也已并入 tools/acceptance.mjs，作为这一侧唯一验收入口的第九把。
 
-tools/file-check.mjs（24 项，2026-12-28 全过）：
+tools/file-check.mjs（29 项，2026-12-28 全过）：
   一、lib/filecmd.hmoca 编译通过；
   二、lib/nl_core.hmoca 编译通过；
   三、「列出 测试 目录」：list 命令、排序、文件与目录分类；
@@ -243,7 +243,7 @@ tools/file-check.mjs（24 项，2026-12-28 全过）：
   十、路径守卫拒绝 ..：退出 1；
   十一、路径守卫拒绝盘符：退出 1；
   十二、读取没给文件名：错误并退出 1；
-  十三、Myon 行协议里四行文件命令各成一块（列出、读取、写文件、检查）；
+  十三、Myon 行协议里五行文件命令各成一块（列出、读取、写文件、检查、删除）；
   十四、写文件 新建.txt 你好 世界：write 命令、新建模式、字数 5 与文件内容；
   十五、已有文件默认拒绝覆盖：退出 1，原内容还在；
   十六、覆盖写 新建.txt 再见：覆盖模式与内容替换；
@@ -254,7 +254,12 @@ tools/file-check.mjs（24 项，2026-12-28 全过）：
   二十一、检查 测试：类型 目录、条目 3；
   二十二、测试不存在的路径：退出 1，写明路径不存在；
   二十三、检查没给路径：退出 1；
-  二十四、检查的路径守卫拒绝 ..：退出 1。
+  二十四、检查的路径守卫拒绝 ..：退出 1；
+  二十五、删除 待删.txt：delete 命令、文件消失；
+  二十六、删除不存在的路径：退出 1，写明文件不存在；
+  二十七、删除目录被拒：退出 1，说明这是目录；
+  二十八、删除的路径守卫拒绝 ..：退出 1；
+  二十九、删除没给文件名：退出 1。
 这条尺子也已并入 tools/acceptance.mjs，作为这一侧唯一验收入口的第十把。
 
 写文件命令（第五格，2026-12-28）：
@@ -275,11 +280,22 @@ tools/file-check.mjs（24 项，2026-12-28 全过）：
   tools/file-check.mjs 扩到 24 项（新增检查命令五项，Myon 行协议扩成四行）。
   删除命令仍未做：HMYR 的内置表里没有删除文件的 builtin，HIREN 不做会谎报成功的替代。
 
+删除命令（第七格，2026-12-28）：
+  HMYR 侧补 delete_file 内置（file 效果；成功交回 1，失败 HMYR-內-012）：src/eval.mjs、
+  src/minimal-eval.mjs、src/vm-builtins.mjs、src/bytecode.mjs 内置名表、src/embed.mjs、
+  src/capabilities.mjs（deleteFile）、src/realtime-check.mjs、self/eval-files.hmoca、
+  self/compile-builtins.hmoca、self/vm-files.hmoca、self/vm.hmoca 效果表、vm/hmyr.c；
+  conformance/delete-file.hmoca + test/delete-file.test.mjs 8 项验收。
+  HIREN 侧：lib/filecmd.hmoca 新增 FC_删文（只删文件；目录、缺失、越界都拒绝并退 1）；
+  nl_core 新增 NL_是删文件 / NL_提删路径（删除文件、删除、删掉），注册表登记 delete；
+  NL_处理 输出意图 / 人格 / 命令 / 路径 / Kohane 句。tools/file-check.mjs 扩到 29 项
+  （新增删除五项，Myon 行协议扩成五行）。
+
 后续格
 --------------------------------------------------------------------
 
 下一格仍是两条未接的线：把 Myon 行协议接进 YNOK 里那个 Myon（在 Myon 侧加一个
     HMYR 包或内置把一行交给 lib/myon.hmoca，并把按键事件到一行文本那一段定下来），
-    以及 Lycoris 的同一入口。再往后：删除命令（要先给 HMYR 补文件删除 builtin）、
-    真实天气源、完整黄历数据包；本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
+    以及 Lycoris 的同一入口。再往后：真实天气源、完整黄历数据包；
+    本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

@@ -137,3 +137,23 @@
   求值与 61×21 字符网格）。hmyr.mjs 的自然语言入口 -[文本]- 走 --compile：
   字节码 VM 步限五千万足够；解释模式的五百万在自举解释器里连引入表达式库都
   不够（实测约八百万步）。
+
+2026-12-28 补记·第三格（Myon 行协议，HIREN 侧）
+--------------------------------------------------------------------
+
+  盘上实测（含空行）：
+
+      hello.hmoca         1 个文件     16 行
+      lib/nl.hmoca        1 个文件     27 行
+      lib/nl_core.hmoca   1 个文件    298 行
+      lib/myon.hmoca      1 个文件     35 行
+      lib/expr.hmoca      1 个文件    492 行
+      tools/*.mjs         17 个文件  1601 行
+      README.md           1 个文件    156 行
+      design/NL.txt       1 个文件    206 行
+      design/PLAN.json    1 个文件    315 行
+
+  轻量级（.mjs）十七份：多了 tools/myon.mjs（开发机 Myon 宿主原型）与
+  tools/myon-check.mjs（13 项）；acceptance 现在跑九把尺子。HMYR 写的库四份：
+  nl.hmoca（命令行外壳）、nl_core.hmoca（NL_处理 内核）、myon.hmoca（Myon 行
+  协议）、expr.hmoca。YNOK 里汇编的 Myon 本体这一格没有改。

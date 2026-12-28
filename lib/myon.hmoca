@@ -1,0 +1,35 @@
+// Myon 行协议（HIREN 侧）：一条输入文本 → 一整块应答文本。
+//
+// 对照：YNOK 的 Myon（boot/stage2.asm 里的宿主口）现在能做的输入输出是
+// readline（把一行交给包）与 write（把包给的串打到串口）；本库把 NL_处理
+// 的结果整块交出去，形状与那两条口子对得上，包拿到 文 就能一次 write 出去。
+// 边界：YNOK 里的 Myon 还没有接这段，按键到一行文本那一段也还没有接；
+// 开发机上的宿主原型在 tools/myon.mjs。前缀 MY_。
+引入 "./nl_core.hmoca"
+
+公开 函数 MY_应答文本(文本: String, 时: Int, 年: Int, 月: Int, 日: Int, 天气: String, 种子: Int) -> String {
+  返回 NL_处理(文本, 时, 年, 月, 日, 天气, NL_要塔罗(文本), 种子).文
+}
+
+公开 函数 MY_应答码(文本: String, 时: Int, 年: Int, 月: Int, 日: Int, 天气: String, 种子: Int) -> Int {
+  返回 NL_处理(文本, 时, 年, 月, 日, 天气, NL_要塔罗(文本), 种子).码
+}
+
+公开 函数 main() -> Int 效果串(process) {
+  定 参 = argv()
+  若 len(参) < 6 {
+    print("用法：hmyr lib/myon.hmoca <文本> <时> <年> <月> <日> [天气|-] [种子]" + chr(10))
+    返回 2
+  }
+  变 天气 = ""
+  若 len(参) >= 7 {
+    天气 = 参[6]
+  }
+  变 种子 = 1
+  若 len(参) >= 8 {
+    种子 = to_int(参[7])
+  }
+  定 答 = NL_处理(参[1], to_int(参[2]), to_int(参[3]), to_int(参[4]), to_int(参[5]), 天气, NL_要塔罗(参[1]), 种子)
+  print(答.文)
+  返回 答.码
+}

@@ -1,7 +1,7 @@
-// 这一侧全部判据的唯一入口：八把尺子依次跑，任何一把红，整体就红。
+// 这一侧全部判据的唯一入口：九把尺子依次跑，任何一把红，整体就红。
 //
 // 每把尺子本来就能单跑；这个文件只做两件事 —— 点名名单与把退出码收拢。
-// 「搬进来的东西都有尺子」这条目标的判据是这八份都过，而不是这个脚本自己报绿。
+// 「搬进来的东西都有尺子」这条目标的判据是这九份都过，而不是这个脚本自己报绿。
 
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -17,6 +17,7 @@ const 尺子们 = [
   "check-check.mjs",
   "nl-check.mjs",
   "expr-check.mjs",
+  "myon-check.mjs",
 ];
 
 let 红 = 0;

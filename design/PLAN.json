@@ -31,19 +31,24 @@
       ],
       "verifiedBy": [
         "tools/nl-check.mjs",
-        "tools/expr-check.mjs"
+        "tools/expr-check.mjs",
+        "tools/myon-check.mjs"
       ],
       "touches": [
         "README.md",
         "lib/nl.hmoca",
+        "lib/nl_core.hmoca",
+        "lib/myon.hmoca",
         "lib/expr.hmoca",
         "tools/nl-check.mjs",
         "tools/expr-check.mjs",
+        "tools/myon.mjs",
+        "tools/myon-check.mjs",
         "design/NL.txt",
         "design/PLAN.json",
         "design/LANGS.txt"
       ],
-      "notes": "语言仓库的 self/ 那一套是语言的实现，不是给外面的人的库；两者现在互锁，因为库要用语言的内部形状。这一条要的是把它们分开 —— 而分开的第一步是给库一个不依赖内部形状的接口。\n\n【2026-12-28 第一格：自然语言入口零模型原型】lib/nl.hmoca（HMYR 写）实现寒暄识别、kohane/1 默认人格首答、日期星期、样例黄历、天气缺数据降级、可选塔罗五张（固定种子小 LCG 可复现）、未识别回应；tools/nl-check.mjs 8 项全过（读得进/编译过、默认寒暄含首答+天气+黄历不含塔罗、塔罗同种子可复现且五牌位齐、异种子不同、天气降级只影响该项、未识别不带附加内容、黄历未收录明说、文本触发塔罗）。设计写在 design/NL.txt；命令注册表、真实天气源、完整黄历数据包、Myon/Lycoris 接入与本地模型仍缺，library 仍 open。\n\n【2026-12-28 第二格：表达式求值与函数图像】lib/expr.hmoca 是零依赖的表达式内核（HMYR 写）：只认变量 x，运算符 + - * / ^ 与后缀 !、括号、隐式乘法与上标（² ³ 等）；幂指数须为整数，阶乘仅非负整数（不引入 Gamma），除零、幂域外、指数过大各有原因标签；输出 61 列 × 21 行字符网格、点数统计与样例点值。lib/nl.hmoca 把「渲染一个……的图像」转成 plot 命令（注册表另有 greet 与未登记）；tools/hmyr.mjs 支持 -[文本]- 自然语言入口（走 --compile：解释模式的默认步限五百万，而引入库在自举解释器里约八百万步，编译 VM 步限五千万）。tools/expr-check.mjs 13 项全过；library 仍 open（真实天气、完整黄历、Myon/Lycoris、本地模型与更多命令仍缺）。"
+      "notes": "语言仓库的 self/ 那一套是语言的实现，不是给外面的人的库；两者现在互锁，因为库要用语言的内部形状。这一条要的是把它们分开 —— 而分开的第一步是给库一个不依赖内部形状的接口。\n\n【2026-12-28 第一格：自然语言入口零模型原型】lib/nl.hmoca（HMYR 写）实现寒暄识别、kohane/1 默认人格首答、日期星期、样例黄历、天气缺数据降级、可选塔罗五张（固定种子小 LCG 可复现）、未识别回应；tools/nl-check.mjs 8 项全过（读得进/编译过、默认寒暄含首答+天气+黄历不含塔罗、塔罗同种子可复现且五牌位齐、异种子不同、天气降级只影响该项、未识别不带附加内容、黄历未收录明说、文本触发塔罗）。设计写在 design/NL.txt；命令注册表、真实天气源、完整黄历数据包、Myon/Lycoris 接入与本地模型仍缺，library 仍 open。\n\n【2026-12-28 第二格：表达式求值与函数图像】lib/expr.hmoca 是零依赖的表达式内核（HMYR 写）：只认变量 x，运算符 + - * / ^ 与后缀 !、括号、隐式乘法与上标（² ³ 等）；幂指数须为整数，阶乘仅非负整数（不引入 Gamma），除零、幂域外、指数过大各有原因标签；输出 61 列 × 21 行字符网格、点数统计与样例点值。lib/nl.hmoca 把「渲染一个……的图像」转成 plot 命令（注册表另有 greet 与未登记）；tools/hmyr.mjs 支持 -[文本]- 自然语言入口（走 --compile：解释模式的默认步限五百万，而引入库在自举解释器里约八百万步，编译 VM 步限五千万）。tools/expr-check.mjs 13 项全过；library 仍 open（真实天气、完整黄历、Myon/Lycoris、本地模型与更多命令仍缺）。\n\n【2026-12-28 第三格：Myon 行协议（HIREN 侧）】NL_ 函数抽到 lib/nl_core.hmoca（NL_处理 返回 {码, 文}，文与原来逐行 print 的内容逐字相同），lib/nl.hmoca 只剩 main；lib/myon.hmoca 给同一块的行协议入口（MY_应答文本 / MY_应答码，一行输入对 readline，整块文本对 write）；tools/myon.mjs 是开发机宿主原型（stdin 逐行读、myon> 回声 + 整块应答、空行跳过、可传天气与源）；tools/myon-check.mjs 13 项全过。YNOK 的 Myon 本体（boot/stage2.asm）未改、仍未接，Lycoris 亦未接。"
     },
     {
       "id": "tooling",
@@ -99,7 +104,8 @@
         "tools/release-check.mjs",
         "tools/check-check.mjs",
         "tools/nl-check.mjs",
-        "tools/expr-check.mjs"
+        "tools/expr-check.mjs",
+        "tools/myon-check.mjs"
       ],
       "touches": [
         "README.md",
@@ -114,11 +120,15 @@
         "tools/check-check.mjs",
         "tools/nl-check.mjs",
         "tools/expr-check.mjs",
+        "tools/myon-check.mjs",
+        "tools/myon.mjs",
         "lib/nl.hmoca",
-        "lib/expr.hmoca"
+        "lib/nl_core.hmoca",
+        "lib/expr.hmoca",
+        "lib/myon.hmoca"
       ],
-      "notes": "这一条最要紧，也是一期缺的三样里最容易被跳过的一样。语言仓库的 test/ 验的是语言，不是这个 SDK；搬进来的东西如果没有自己的验收，就等于没有尺子 —— 而一个能被改坏却查不到的东西，等于没人看着。【2026-12-03：第一块】tools/first-program.mjs 是这一侧的第一份自己的尺子，虽然它量的还是借来的那一行字。它住在这边、由这边跑、在边这一侧失败 —— 这三点是这条目标的分界：在此之前，「验收」只存在于别人仓库的 test/ 里。它还立了一条给后面所有判据的规矩：借不到的前提要 skip 而不是红，因为一个红了几天就没人看的判据等于没有。\n\n【2026-12-28 六把尺子一个入口】tools/acceptance.mjs 依次跑 first-program、tooling-check、manifest-check、package-check、release-check、check-check；任何一把非零退出就把整体记为失败（accepted N / 6 打出来），全过也如实报 6 / 6。六把各自都有自己的反向/边界项（借不到运行时 skip、坏程序 exit 1、缺文件 exit 2、改一个字节 ZIP/发布对不上等），所以这不是一个自己给自己盖章的脚本。acceptance 至此 done：这一侧有的每一样都有尺子，且有唯一入口。\n\n【2026-12-28 第七把尺子】tools/acceptance.mjs 名单加入 nl-check.mjs，依次跑七把尺子；自然语言入口第一格（lib/nl.hmoca 的寒暄应答装配）由它验收。原有六把照旧。\n\n【2026-12-28 第八把尺子】tools/acceptance.mjs 名单加入 expr-check.mjs，依次跑八把尺子；自然语言入口第二格（命令注册表 greet/plot 与表达式绘图）由它验收，13 项包括点数/域策略/样例值、除零、幂域外、语法错误退 1 与入口回归。",
-      "state": "做完了（2026-12-28）：这一侧有的每一样都有自己的尺子 —— first-program 量借来的启动器，tooling-check、manifest-check、package-check、release-check、check-check、nl-check、expr-check 各管一件；tools/acceptance.mjs 一个入口跑八把尺子，退出码非零即红，八把全过。"
+      "notes": "这一条最要紧，也是一期缺的三样里最容易被跳过的一样。语言仓库的 test/ 验的是语言，不是这个 SDK；搬进来的东西如果没有自己的验收，就等于没有尺子 —— 而一个能被改坏却查不到的东西，等于没人看着。【2026-12-03：第一块】tools/first-program.mjs 是这一侧的第一份自己的尺子，虽然它量的还是借来的那一行字。它住在这边、由这边跑、在边这一侧失败 —— 这三点是这条目标的分界：在此之前，「验收」只存在于别人仓库的 test/ 里。它还立了一条给后面所有判据的规矩：借不到的前提要 skip 而不是红，因为一个红了几天就没人看的判据等于没有。\n\n【2026-12-28 六把尺子一个入口】tools/acceptance.mjs 依次跑 first-program、tooling-check、manifest-check、package-check、release-check、check-check；任何一把非零退出就把整体记为失败（accepted N / 6 打出来），全过也如实报 6 / 6。六把各自都有自己的反向/边界项（借不到运行时 skip、坏程序 exit 1、缺文件 exit 2、改一个字节 ZIP/发布对不上等），所以这不是一个自己给自己盖章的脚本。acceptance 至此 done：这一侧有的每一样都有尺子，且有唯一入口。\n\n【2026-12-28 第七把尺子】tools/acceptance.mjs 名单加入 nl-check.mjs，依次跑七把尺子；自然语言入口第一格（lib/nl.hmoca 的寒暄应答装配）由它验收。原有六把照旧。\n\n【2026-12-28 第八把尺子】tools/acceptance.mjs 名单加入 expr-check.mjs，依次跑八把尺子；自然语言入口第二格（命令注册表 greet/plot 与表达式绘图）由它验收，13 项包括点数/域策略/样例值、除零、幂域外、语法错误退 1 与入口回归。\n\n【2026-12-28 第九把尺子】tools/acceptance.mjs 名单加入 myon-check.mjs，依次跑九把尺子；自然语言入口第三格（Myon 行协议与开发机宿主原型）由它验收，13 项包括编译、单行寒暄、两行顺序、空行跳过、未识别、错误块、无尾换行、无输入、直接入口退出码与 --help。",
+      "state": "做完了（2026-12-28）：这一侧有的每一样都有自己的尺子 —— first-program 量借来的启动器，tooling-check、manifest-check、package-check、release-check、check-check、nl-check、expr-check、myon-check 各管一件；tools/acceptance.mjs 一个入口跑九把尺子，退出码非零即红，九把全过。"
     },
     {
       "id": "kits",
@@ -221,21 +231,26 @@
       ],
       "verifiedBy": [
         "tools/nl-check.mjs",
-        "tools/expr-check.mjs"
+        "tools/expr-check.mjs",
+        "tools/myon-check.mjs"
       ],
       "touches": [
         "design/NL.txt",
         "lib/nl.hmoca",
+        "lib/nl_core.hmoca",
+        "lib/myon.hmoca",
         "lib/expr.hmoca",
         "tools/nl-check.mjs",
         "tools/expr-check.mjs",
+        "tools/myon.mjs",
+        "tools/myon-check.mjs",
         "tools/hmyr.mjs",
         "tools/acceptance.mjs",
         "README.md",
         "design/PLAN.json",
         "design/LANGS.txt"
       ],
-      "notes": "用户 2026-12-28 定的方向：用户在自然语言格式下输入的内容，由 HMYR 自身或借 HIREN 转成 HMYR 可执行的命令，执行后把结果返回；非指向性内容（如「早啊~」）也要针对性回复，并扩展附加内容（默认天气与黄历，五张塔罗为可选 HIREN 内容包）；默认人格是 kohane；入口扩展到 YNOK 的 Myon、Lycoris 等。分层判断见 design/NL.txt：翻译/执行/权限分开；默认人格只改呈现层；附加包默认天气+黄历、塔罗关闭；无模型路径优先，模型放 KPB/Lycoris/KID 一线且只做建议。第一格已完成：lib/nl.hmoca 寒暄应答装配零模型原型 + tools/nl-check.mjs 8 项，默认输出 Kohane 首答、天气（由参数提供或缺数据降级）、样例黄历（只收 12-28）、可选塔罗五张可复现；未识别文本给 Kohane 口吻的询问。未做：动作型命令注册表（表达式/绘图/文件/测试）、真实天气数据源、完整黄历数据包、Myon 与 Lycoris 真实接入、本地模型；这些是后几格。\n\n【2026-12-28 第二格：命令注册表与绘图】nl.hmoca 的命令注册表 NL_命令 登记 greet 与 plot（未登记给「未登记」）；「渲染一个(x³-9x)/x!的图像」「画一个 x^2 - 4 的图」经 NL_是绘图 / NL_提表达式 取出式子，交给 lib/expr.hmoca 解析求值并画 61×21 字符网格，输出意图/人格/命令/表达式/范围/采样/域策略/点数/未定义/样例/图像，最后一句 Kohane 口吻。tools/hmyr.mjs 新增 -[文本]- 入口（走 --compile，第二个参数可选传天气），所以用户设想的 hmyr -[渲染一个(x³-9x)/x!的图像]- 这条命令可跑。域策略：阶乘仅非负整数（不引入 Gamma）、幂指数须为整数、除零/幂域外/指数过大记未定义；语法错误退 1。tools/expr-check.mjs 13 项全过。仍未做：文件/测试命令、真实天气源、完整黄历、Myon 与 Lycoris 真实接入、本地模型。"
+      "notes": "用户 2026-12-28 定的方向：用户在自然语言格式下输入的内容，由 HMYR 自身或借 HIREN 转成 HMYR 可执行的命令，执行后把结果返回；非指向性内容（如「早啊~」）也要针对性回复，并扩展附加内容（默认天气与黄历，五张塔罗为可选 HIREN 内容包）；默认人格是 kohane；入口扩展到 YNOK 的 Myon、Lycoris 等。分层判断见 design/NL.txt：翻译/执行/权限分开；默认人格只改呈现层；附加包默认天气+黄历、塔罗关闭；无模型路径优先，模型放 KPB/Lycoris/KID 一线且只做建议。第一格已完成：lib/nl.hmoca 寒暄应答装配零模型原型 + tools/nl-check.mjs 8 项，默认输出 Kohane 首答、天气（由参数提供或缺数据降级）、样例黄历（只收 12-28）、可选塔罗五张可复现；未识别文本给 Kohane 口吻的询问。未做：动作型命令注册表（表达式/绘图/文件/测试）、真实天气数据源、完整黄历数据包、Myon 与 Lycoris 真实接入、本地模型；这些是后几格。\n\n【2026-12-28 第二格：命令注册表与绘图】nl.hmoca 的命令注册表 NL_命令 登记 greet 与 plot（未登记给「未登记」）；「渲染一个(x³-9x)/x!的图像」「画一个 x^2 - 4 的图」经 NL_是绘图 / NL_提表达式 取出式子，交给 lib/expr.hmoca 解析求值并画 61×21 字符网格，输出意图/人格/命令/表达式/范围/采样/域策略/点数/未定义/样例/图像，最后一句 Kohane 口吻。tools/hmyr.mjs 新增 -[文本]- 入口（走 --compile，第二个参数可选传天气），所以用户设想的 hmyr -[渲染一个(x³-9x)/x!的图像]- 这条命令可跑。域策略：阶乘仅非负整数（不引入 Gamma）、幂指数须为整数、除零/幂域外/指数过大记未定义；语法错误退 1。tools/expr-check.mjs 13 项全过。仍未做：文件/测试命令、真实天气源、完整黄历、Myon 与 Lycoris 真实接入、本地模型。\n\n【2026-12-28 第三格：Myon 行协议（HIREN 侧）】lib/nl_core.hmoca 的 NL_处理 把一条输入变成 {码, 文}；lib/nl.hmoca 只剩命令行外壳；lib/myon.hmoca 以 MY_应答文本 / MY_应答码 给出 Myon 行协议入口（一行输入对 readline，整块文本对 write）；tools/myon.mjs 是开发机上的 Myon 宿主原型（stdin 逐行读、myon> 回声 + 整块应答、空行跳过、可传 --天气 / --源 / 时间日期、无输入时明说、--help）；tools/myon-check.mjs 13 项全过并并入 acceptance（九把尺子）。注意：YNOK 里那个汇编的 Myon（boot/stage2.asm）没有改，也还没有 HMYR 包接上这条入口，按键事件到一行文本未接，Lycoris 的同一入口未接。真实天气、完整黄历、文件/测试命令、本地模型仍未做。"
     }
   ],
   "languagePlan": {
@@ -264,13 +279,13 @@
     "layout": "根下三个真目录：hello.hmoca 是第一个程序（形状证据，打「緋凰·恋語 ready: 14」），lib/ 是 HMYR 写的库与入口原型（nl.hmoca、expr.hmoca），tools/ 是这一侧自己的尺子与入口（JS 脚手架），design/ 是地图与语言账。没有产物目录 —— 这一侧现在不产出二进制，它借 HMYR 仓库的启动器跑源码，而那张借据写在 sdk 那条目标里。",
     "entries": {
       "hello.hmoca": "第一个程序：一行字，而它是整个 SDK 的第一条判据",
-      "tools/": "这一侧自己的尺子与工具：first-program.mjs、runtime.mjs（找运行时）、hmyr.mjs（入口；还支持 -[文本]- 自然语言入口）、manifest.mjs、package.mjs、release.mjs、check.mjs、acceptance.mjs，及七份判据 tooling-check / manifest-check / package-check / release-check / check-check / nl-check / expr-check",
+      "tools/": "这一侧自己的尺子与工具：first-program.mjs、runtime.mjs（找运行时）、hmyr.mjs（入口；还支持 -[文本]- 自然语言入口）、myon.mjs（开发机 Myon 宿主原型）、manifest.mjs、package.mjs、release.mjs、check.mjs、acceptance.mjs，及八份判据 tooling-check / manifest-check / package-check / release-check / check-check / nl-check / expr-check / myon-check",
       "design/": "PLAN.json 与 LANGS.txt：目标网络与语言账",
-      "lib/": "HIREN 用 HMYR 写的库与入口原型：nl.hmoca（自然语言入口：寒暄应答装配与 plot 命令调度，零模型）、expr.hmoca（表达式解析求值与字符网格绘图）"
+      "lib/": "HIREN 用 HMYR 写的库与入口原型：nl.hmoca（命令行外壳）、nl_core.hmoca（NL_处理与命令调度，零模型）、myon.hmoca（Myon 行协议）、expr.hmoca（表达式解析求值与字符网格绘图）"
     }
   },
   "status": {
-    "summary": "十一个目标里三个的判据跑过并通过（first-program 的一行字、tooling 的五个工具与五把尺子、acceptance 的八把尺子一个入口）；六个 open（library 已有自然语言原型与表达式库、nl-entry 已有寒暄与绘图两格、kits、core-asa、signing、interop）；一个 blocked（domains）；项目级那一条是 sdk，运行时仍是借来的 JavaScript 启动器，判据今天不成立。",
+    "summary": "十一个目标里三个的判据跑过并通过（first-program 的一行字、tooling 的五个工具与五把尺子、acceptance 的九把尺子一个入口）；六个 open（library 已有自然语言原型、表达式库与 Myon 行协议、nl-entry 已有寒暄、绘图与 Myon 行协议三格、kits、core-asa、signing、interop）；一个 blocked（domains）；项目级那一条是 sdk，运行时仍是借来的 JavaScript 启动器，判据今天不成立。YNOK 里的 Myon 本体尚未接这条行协议。",
     "asOf": "2026-12-28",
     "metrics": {
       "goalsDone": 3,

@@ -3,7 +3,7 @@
 // tools/hmyr.mjs 的 -[文本]- 入口与判据所用的入口，输出与第一、二格一致。
 引入 "./nl_core.hmoca"
 
-公开 函数 main() -> Int 效果串(process) {
+公开 函数 main() -> Int 效果串(process, file) {
   定 参 = argv()
   若 len(参) < 6 {
     print("用法：hmyr lib/nl.hmoca <文本> <时> <年> <月> <日> [天气|-] [塔罗 0/1] [种子]" + chr(10))

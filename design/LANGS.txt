@@ -157,3 +157,24 @@
   tools/myon-check.mjs（13 项）；acceptance 现在跑九把尺子。HMYR 写的库四份：
   nl.hmoca（命令行外壳）、nl_core.hmoca（NL_处理 内核）、myon.hmoca（Myon 行
   协议）、expr.hmoca。YNOK 里汇编的 Myon 本体这一格没有改。
+
+2026-12-28 补记·第四格（只读文件命令 list / read）
+--------------------------------------------------------------------
+
+  盘上实测（含空行）：
+
+      hello.hmoca         1 个文件     16 行
+      lib/nl.hmoca        1 个文件     27 行
+      lib/nl_core.hmoca   1 个文件    482 行
+      lib/myon.hmoca      1 个文件     35 行
+      lib/expr.hmoca      1 个文件    492 行
+      lib/filecmd.hmoca   1 个文件    162 行
+      tools/*.mjs         18 个文件  1770 行
+      README.md           1 个文件    169 行
+      design/NL.txt       1 个文件    256 行
+      design/PLAN.json    1 个文件    324 行
+
+  轻量级（.mjs）十八份：多了 tools/file-check.mjs（168 行，13 项）；
+  acceptance 现在跑十把尺子。HMYR 写的库五份：nl.hmoca、nl_core.hmoca、
+  myon.hmoca、expr.hmoca、filecmd.hmoca。文件命令只读：路径只许当前目录下
+  的相对路径，拒绝 ..、绝对路径与盘符；file 效果沿调用链声明到两个 main。

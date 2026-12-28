@@ -53,7 +53,7 @@ const 行器 = readline.createInterface({ input: process.stdin, terminal: false 
   块数 += 1;
   console.log("myon> " + 文本);
   const 果 = spawnSync(process.execPath, [入口, "--compile", 程序, 文本, 时, 年, 月, 日, 取["天气"], 取["种子"]], {
-    cwd: 根, encoding: "utf8", timeout: 120000,
+    cwd: process.cwd(), encoding: "utf8", timeout: 120000,
   });
   if (果.stdout) process.stdout.write(果.stdout.endsWith("\n") ? 果.stdout : 果.stdout + "\n");
   if (果.error) {

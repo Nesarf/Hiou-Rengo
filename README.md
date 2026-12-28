@@ -13,13 +13,16 @@
 --------------------------------------------------------------------
 
     hello.hmoca    第一个程序。它存在的理由是「这里能写程序」这句话要有证据。
-    lib/nl.hmoca   自然语言入口：寒暄应答装配与 plot 命令调度，零模型（HMYR 写）；
+    lib/nl.hmoca   自然语言入口命令行外壳：寒暄、绘图、列目录、读文件（零模型，HMYR 写）；
                    规格在 design/NL.txt，判据是 tools/nl-check.mjs。
     lib/expr.hmoca 表达式解析求值与字符网格绘图（HMYR 写）；判据是 tools/expr-check.mjs。
-    lib/nl_core.hmoca 应答装配内核（不带 main）：NL_处理 返回 {码, 文}；
+    lib/filecmd.hmoca 路径守卫、排序的列目录与读文件（只读，FC_ 前缀）；
+                   判据是 tools/file-check.mjs。
+    lib/nl_core.hmoca 应答装配内核（不带 main）：四类意图、list / read 登记、NL_处理 返回 {码, 文}；
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
     tools/myon.mjs   开发机上的 Myon 宿主原型：stdin 逐行读，myon> 回声 + 应答块；
-    tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-。
+    tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-、
+                   -[列出 lib 目录]-、-[读取 hello.hmoca]-。
 
 盘上能跑的东西不再只有 hello 一份；账在 design/PLAN.json。
 
@@ -56,18 +59,25 @@
     node tools/nl-check.mjs
     node tools/expr-check.mjs
     node tools/myon-check.mjs
+    node tools/file-check.mjs
     node tools/hmyr.mjs lib/nl.hmoca "早啊~" 8 2026 12 28 "晴，12°C" 0 1
     node tools/hmyr.mjs "-[早啊~]-" "晴，12°C"
     node tools/hmyr.mjs "-[渲染一个(x³-9x)/x!的图像]-"
+    node tools/hmyr.mjs "-[列出 lib 目录]-"
+    node tools/hmyr.mjs "-[读取 hello.hmoca]-"
     "早啊~" | node tools/myon.mjs --时 8 --年 2026 --月 12 --日 28 --天气 "晴，12°C" --源 kbd-1
 
 自然语言入口（零模型）的用法见 design/NL.txt：-[文本]- 入口用本机时钟补齐
 日期与时段，天气可由第二个参数传入（不给就降级为取不到）；寒暄打印 Kohane
 首答、天气与黄历，绘图打印命令、表达式、范围、采样、点数统计与字符网格。
+列目录（「列出 路径 目录」「看看 路径 里有什么」）与读文件（「读取 路径」
+「读一下 路径」）只读：路径只许当前工作目录下的相对路径（拒绝 ..、绝对路径与
+盘符），读文件最多显示前 20 行并写明截断，错误退出 1。
 入口走 --compile（字节码 VM）：解释那条路的默认步限五百万，而引入表达式库在
 自举解释器里就要约八百万步。tools/myon.mjs 是开发机上的 Myon 宿主原型（不是
 YNOK 里汇编的 Myon 本体）：每读一行非空文本，打一行 myon> 回声与一整块应答；
-lib/myon.hmoca 是同一块的行协议入口（一行输入对 readline，整块文本对 write）。
+lib/myon.hmoca 是同一块的行协议入口（一行输入对 readline，整块文本对 write）；
+文件命令在宿主里按调用者当前目录解析。
 
 它不必站在语言仓库里也能找到运行时：先认 HMYR_RUNTIME 与 HMYR_HOME，再认 PATH 上的
 hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D:/himeyuri。找过哪些、
@@ -92,8 +102,10 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 原型（自然语言入口的寒暄应答装配，零模型）。第二格：lib/expr.hmoca
                 做表达式解析求值与字符网格绘图，nl.hmoca 的注册表登记 greet 与 plot。
                 第三格：nl_core.hmoca 抽出 NL_处理，lib/myon.hmoca 给出 Myon 行协议，
-                tools/myon.mjs 是开发机宿主原型；YNOK 里的 Myon 本体仍未接，真实天气源、
-                完整黄历数据包、Lycoris 接入与本地模型仍缺，library 仍 open。
+                tools/myon.mjs 是开发机宿主原型。第四格：lib/filecmd.hmoca 做只读文件命令，
+                注册表再登记 list 与 read（路径守卫、排序、20 行截断、file 效果沿链声明）；
+                YNOK 里的 Myon 本体仍未接，真实天气源、完整黄历数据包、写/删/测试命令、
+                Lycoris 接入与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、
@@ -103,8 +115,9 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 语言仓库那四十三件原件也没搬 —— 这一侧有的是等价物，不是复制品。
     验收        这一条做完了（2026-12-28）：这一侧有的每一样都有自己的尺子 ——
                 first-program 量借来的启动器，tooling-check、manifest-check、
-                package-check、release-check、check-check、nl-check、expr-check、myon-check
-                各管一件；一个入口 node tools/acceptance.mjs 跑九把尺子，退出码非零就是红。
+                package-check、release-check、check-check、nl-check、expr-check、myon-check、
+                file-check 各管一件；一个入口 node tools/acceptance.mjs 跑十把尺子，
+                退出码非零就是红。
 
 一期的判据只有一条：上面那条命令跑得出那一行字。它现在成立。
 

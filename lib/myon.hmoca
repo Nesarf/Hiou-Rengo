@@ -7,15 +7,15 @@
 // 开发机上的宿主原型在 tools/myon.mjs。前缀 MY_。
 引入 "./nl_core.hmoca"
 
-公开 函数 MY_应答文本(文本: String, 时: Int, 年: Int, 月: Int, 日: Int, 天气: String, 种子: Int) -> String {
+公开 函数 MY_应答文本(文本: String, 时: Int, 年: Int, 月: Int, 日: Int, 天气: String, 种子: Int) -> String 效果串(file) {
   返回 NL_处理(文本, 时, 年, 月, 日, 天气, NL_要塔罗(文本), 种子).文
 }
 
-公开 函数 MY_应答码(文本: String, 时: Int, 年: Int, 月: Int, 日: Int, 天气: String, 种子: Int) -> Int {
+公开 函数 MY_应答码(文本: String, 时: Int, 年: Int, 月: Int, 日: Int, 天气: String, 种子: Int) -> Int 效果串(file) {
   返回 NL_处理(文本, 时, 年, 月, 日, 天气, NL_要塔罗(文本), 种子).码
 }
 
-公开 函数 main() -> Int 效果串(process) {
+公开 函数 main() -> Int 效果串(process, file) {
   定 参 = argv()
   若 len(参) < 6 {
     print("用法：hmyr lib/myon.hmoca <文本> <时> <年> <月> <日> [天气|-] [种子]" + chr(10))

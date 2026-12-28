@@ -309,28 +309,27 @@ tools/file-check.mjs（29 项，2026-12-28 全过）：
   ・验收：宿主那一行（echo hello world）得「意图 未识别 / 命令 未登记」，探针「你好」得
     「意图 寒暄 / 人格 kohane/1 / 命令 greet」以及日期、天气、黄历；整套 run.mjs exit 0。
 
-只读文件命令也在同一格接上：VM 补 read_text（忽略编码参数，转给既有 slurp）、file_exists、
+只读文件命令也在同一格接上：VM 补 read_text（自解 UTF-8，也认 UTF-16LE BOM）、file_exists、
 is_dir（stat_type & 0x3F == 1）、read_dir（目录条目成字符串元组）、read_bytes（原始字节成
 数字元组）、split（换行切成元组），并把 HIREN 的相对路径接到 α:/（. 映射到根）。补了空元组
-是零元素元组、加可拼接元组两条 VM 语义。探针「读取 docs/note.txt」得读文件（行数 1，
-Yunooka subdirectory ok），「列出 docs 目录」得数量 4 与四条条目，「检查 hello.txt」得类型
-文件、字节 22；run.mjs 的 hiren成 要求这三段块，整套 exit 0。
+是零元素元组、加可拼接元组两条 VM 语义。「列出 docs 目录」得数量 4 与四条条目，「检查
+hello.txt」得类型 文件、字节 22。
 
-写/删也已经进了 VM：write_text 复用 save 并把它 1/0 的成功标志换回字符数（save_as_len /
-save_chars）；delete_file 直接指向既有 remove（返回 1/0）。探针用 docs/sub/hiren_note.txt：
-写 5 字、写后检查 5 字节、删除、删后再检查路径不存在；九段块齐，整套 run.mjs exit 0，二趟
-save survived 仍成立。写路径放在 docs/sub、避开 docs，是因为 run_remove_test 先在内存里删掉
-docs/inner.txt，随后落盘 docs 目录页会把这次删除带到盘上；写 docs/sub 只落 sub 的目录页。
+写/删也与 UTF-8 一起落地：write_text 把 UTF-16 编成 UTF-8 字节串再交给 save（成功返回原
+字符数）；read_text 把 UTF-8 解回 UTF-16；delete_file 在 fs_delete 后把父目录页写回盘上
+（remove 保持只改内存）；覆盖写用「覆盖写 docs/sub/hiren_note.txt 好」验证，fs_write_file
+本来就按同名覆盖。探针链：列 docs、检查 hello.txt、写「你好」（2 字）→ 读回「你好」→ 覆盖写
+「好」（1 字）→ 检查 3 字节 → 删除 → 再检查路径不存在；连同宿主行、寒暄共十段块，整套
+run.mjs exit 0，二趟 save survived 与 HIREN删落盘 都通过。写路径放 docs/sub、避开 docs：
+run_remove_test 先在内存删 docs/inner.txt，随后落盘 docs 目录页会把删除带到盘上。
 
-仍欠：覆盖写（save 只找空槽新建，同名的第二次会造第二条同名条目，未验）；delete 只改内存
-不落盘（重启会回来）；save 只压 UTF-16 码元的低字节，非 ASCII 会走样；slurp 只认
-UTF-16LE（BOM）与单字节文本，UTF-8 读取仍会错，read_text 的编码参数被忽略；真实时钟、按键
-事件到一行文本、Lycoris 入口、离线天气仍未接。
+仍欠：save / slurp 两个底层内置仍按低字节与 UTF-16LE 工作；真实时钟、按键事件到一行文本、
+Lycoris 入口、离线天气仍未接。
 
 后续格
 --------------------------------------------------------------------
 
-剩下的是三条线：真实时钟与按键事件到一行文本、file 类命令在客人盘上的路径语义，
-    以及 Lycoris 的同一入口。再往后：真实天气源、完整黄历数据包；
+剩下的是两条线：真实时钟与按键事件到一行文本、Lycoris 的同一入口。
+    再往后：真实天气源、完整黄历数据包；
     本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

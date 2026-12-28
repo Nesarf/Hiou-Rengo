@@ -121,13 +121,13 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 第八格：lib/myon_vm.hmoca 给出 YNOK Myon 的一参入口（MY_Line），tools/myon-pack.mjs
                 编成 HMYRB 包；YNOK 的 VM 补齐 HIREN 所需的字符串/记录/元组与内置后，启动测试读一行、
                 调 MY_Line、打整块（宿主行得「未识别」，探针「你好」得「寒暄 / 人格 kohane/1 /
-                命令 greet」）。只读文件命令也在 VM 里跑通：读取 docs/note.txt、列出 docs 目录、
-                检查 hello.txt 分别得读文件 / 列目录 / 测试三段块；write/delete 也进 VM：写
-                docs/sub/hiren_note.txt（5 字）→ 检查 5 字节 → 删除 → 再检查路径不存在，共九段块，
-                run.mjs exit 0，二趟 save survived 仍成立。现有边界：覆盖写未验（VM 的 save 只新建，
-                同名的第二次会造第二条）、delete 只改内存不落盘（重启会回来）、save 只压低字节、
-                slurp 只认 UTF-16LE（BOM）与单字节文本；真实时钟、按键事件到一行文本、UTF-8 文件
-                读取与 Lycoris 入口仍缺；真实天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
+                命令 greet」）。只读与写文件命令都在 VM 里跑通：列 docs、检查 hello.txt，写入
+                「你好」再读回「你好」；write_text / read_text 支持 UTF-8（read_text 也认
+                UTF-16LE BOM）。随后覆盖写「好」（1 字）→ 检查 3 字节 → 删除 → 再检查路径不存在，
+                共十段块；delete_file 的父目录页落盘，二趟仍是「模式 新建」并删除成功；run.mjs
+                exit 0，二趟 save survived 通过。底层 save / slurp 内置仍按低字节与 UTF-16LE 工作；
+                真实时钟、按键事件到一行文本、UTF-8 的 save/slurp 内置与 Lycoris 入口仍缺；真实
+                天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

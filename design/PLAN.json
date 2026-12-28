@@ -29,11 +29,18 @@
       "after": [
         "first-program"
       ],
-      "verifiedBy": [],
-      "touches": [
-        "README.md"
+      "verifiedBy": [
+        "tools/nl-check.mjs"
       ],
-      "notes": "语言仓库的 self/ 那一套是语言的实现，不是给外面的人的库；两者现在互锁，因为库要用语言的内部形状。这一条要的是把它们分开 —— 而分开的第一步是给库一个不依赖内部形状的接口。"
+      "touches": [
+        "README.md",
+        "lib/nl.hmoca",
+        "tools/nl-check.mjs",
+        "design/NL.txt",
+        "design/PLAN.json",
+        "design/LANGS.txt"
+      ],
+      "notes": "语言仓库的 self/ 那一套是语言的实现，不是给外面的人的库；两者现在互锁，因为库要用语言的内部形状。这一条要的是把它们分开 —— 而分开的第一步是给库一个不依赖内部形状的接口。\n\n【2026-12-28 第一格：自然语言入口零模型原型】lib/nl.hmoca（HMYR 写）实现寒暄识别、kohane/1 默认人格首答、日期星期、样例黄历、天气缺数据降级、可选塔罗五张（固定种子小 LCG 可复现）、未识别回应；tools/nl-check.mjs 8 项全过（读得进/编译过、默认寒暄含首答+天气+黄历不含塔罗、塔罗同种子可复现且五牌位齐、异种子不同、天气降级只影响该项、未识别不带附加内容、黄历未收录明说、文本触发塔罗）。设计写在 design/NL.txt；命令注册表、真实天气源、完整黄历数据包、Myon/Lycoris 接入与本地模型仍缺，library 仍 open。"
     },
     {
       "id": "tooling",
@@ -87,7 +94,8 @@
         "tools/manifest-check.mjs",
         "tools/package-check.mjs",
         "tools/release-check.mjs",
-        "tools/check-check.mjs"
+        "tools/check-check.mjs",
+        "tools/nl-check.mjs"
       ],
       "touches": [
         "README.md",
@@ -99,9 +107,11 @@
         "tools/manifest-check.mjs",
         "tools/package-check.mjs",
         "tools/release-check.mjs",
-        "tools/check-check.mjs"
+        "tools/check-check.mjs",
+        "tools/nl-check.mjs",
+        "lib/nl.hmoca"
       ],
-      "notes": "这一条最要紧，也是一期缺的三样里最容易被跳过的一样。语言仓库的 test/ 验的是语言，不是这个 SDK；搬进来的东西如果没有自己的验收，就等于没有尺子 —— 而一个能被改坏却查不到的东西，等于没人看着。【2026-12-03：第一块】tools/first-program.mjs 是这一侧的第一份自己的尺子，虽然它量的还是借来的那一行字。它住在这边、由这边跑、在边这一侧失败 —— 这三点是这条目标的分界：在此之前，「验收」只存在于别人仓库的 test/ 里。它还立了一条给后面所有判据的规矩：借不到的前提要 skip 而不是红，因为一个红了几天就没人看的判据等于没有。\n\n【2026-12-28 六把尺子一个入口】tools/acceptance.mjs 依次跑 first-program、tooling-check、manifest-check、package-check、release-check、check-check；任何一把非零退出就把整体记为失败（accepted N / 6 打出来），全过也如实报 6 / 6。六把各自都有自己的反向/边界项（借不到运行时 skip、坏程序 exit 1、缺文件 exit 2、改一个字节 ZIP/发布对不上等），所以这不是一个自己给自己盖章的脚本。acceptance 至此 done：这一侧有的每一样都有尺子，且有唯一入口。",
+      "notes": "这一条最要紧，也是一期缺的三样里最容易被跳过的一样。语言仓库的 test/ 验的是语言，不是这个 SDK；搬进来的东西如果没有自己的验收，就等于没有尺子 —— 而一个能被改坏却查不到的东西，等于没人看着。【2026-12-03：第一块】tools/first-program.mjs 是这一侧的第一份自己的尺子，虽然它量的还是借来的那一行字。它住在这边、由这边跑、在边这一侧失败 —— 这三点是这条目标的分界：在此之前，「验收」只存在于别人仓库的 test/ 里。它还立了一条给后面所有判据的规矩：借不到的前提要 skip 而不是红，因为一个红了几天就没人看的判据等于没有。\n\n【2026-12-28 六把尺子一个入口】tools/acceptance.mjs 依次跑 first-program、tooling-check、manifest-check、package-check、release-check、check-check；任何一把非零退出就把整体记为失败（accepted N / 6 打出来），全过也如实报 6 / 6。六把各自都有自己的反向/边界项（借不到运行时 skip、坏程序 exit 1、缺文件 exit 2、改一个字节 ZIP/发布对不上等），所以这不是一个自己给自己盖章的脚本。acceptance 至此 done：这一侧有的每一样都有尺子，且有唯一入口。\n\n【2026-12-28 第七把尺子】tools/acceptance.mjs 名单加入 nl-check.mjs，依次跑七把尺子；自然语言入口第一格（lib/nl.hmoca 的寒暄应答装配）由它验收。原有六把照旧。",
       "state": "做完了（2026-12-28）：这一侧有的每一样都有自己的尺子 —— first-program 量借来的启动器，tooling-check、manifest-check、package-check、release-check、check-check 各管一件；tools/acceptance.mjs 一个入口跑六把尺子，退出码非零即红，六把全过。"
     },
     {
@@ -192,6 +202,30 @@
         "README.md"
       ],
       "notes": "两件，都由用户点名。一、Ichiwatashi 的扩展件：lineweight（线条重量）、从 SAI / PS / AI 里挑出来的能力（画笔引擎的压感与混色、图层与蒙版、矢量路径与变换）、以及把它们做成扩展件。二、Miketsukami（名字是用户给的）：RhinoCeros 的几何（NURBS、布尔、网格）加 Keil 的固件工具链（编译器、链接器、调试器、烧写）。**「魔改」在这两件里只有一种读法成立：照着它们的能力做自己的实现**，不是改别人的二进制 —— 那在这台机器上不成立（没有它们的运行时），在别的地方也不该走。所以落法是「能力清单」而不是「产品移植」，而挑哪些能力要按工具的日常定，不是按「那个软件有什么」定。Miketsukami 那个组合有内在理由：Rhino 给形状、Keil 给让它动起来的代码，共同点是把一个设计变成一件实物 —— 所以它是「造物」那一侧的软件，与 Ichiwatashi（画）不在同一层。 【移出 open】条件：HMYR 能读写；以及一个数值内核（几何那边的浮点与求交）。"
+    },
+    {
+      "id": "nl-entry",
+      "title": "自然语言入口与应答装配：人话转 HMYR 命令或答复",
+      "scope": "stage",
+      "status": "open",
+      "parent": "sdk",
+      "after": [
+        "first-program",
+        "library"
+      ],
+      "verifiedBy": [
+        "tools/nl-check.mjs"
+      ],
+      "touches": [
+        "design/NL.txt",
+        "lib/nl.hmoca",
+        "tools/nl-check.mjs",
+        "tools/acceptance.mjs",
+        "README.md",
+        "design/PLAN.json",
+        "design/LANGS.txt"
+      ],
+      "notes": "用户 2026-12-28 定的方向：用户在自然语言格式下输入的内容，由 HMYR 自身或借 HIREN 转成 HMYR 可执行的命令，执行后把结果返回；非指向性内容（如「早啊~」）也要针对性回复，并扩展附加内容（默认天气与黄历，五张塔罗为可选 HIREN 内容包）；默认人格是 kohane；入口扩展到 YNOK 的 Myon、Lycoris 等。分层判断见 design/NL.txt：翻译/执行/权限分开；默认人格只改呈现层；附加包默认天气+黄历、塔罗关闭；无模型路径优先，模型放 KPB/Lycoris/KID 一线且只做建议。第一格已完成：lib/nl.hmoca 寒暄应答装配零模型原型 + tools/nl-check.mjs 8 项，默认输出 Kohane 首答、天气（由参数提供或缺数据降级）、样例黄历（只收 12-28）、可选塔罗五张可复现；未识别文本给 Kohane 口吻的询问。未做：动作型命令注册表（表达式/绘图/文件/测试）、真实天气数据源、完整黄历数据包、Myon 与 Lycoris 真实接入、本地模型；这些是后几格。"
     }
   ],
   "languagePlan": {
@@ -221,15 +255,16 @@
     "entries": {
       "hello.hmoca": "第一个程序：一行字，而它是整个 SDK 的第一条判据",
       "tools/": "这一侧自己的尺子与工具：first-program.mjs、runtime.mjs（找运行时）、hmyr.mjs（入口）、manifest.mjs、package.mjs、release.mjs、check.mjs、acceptance.mjs，及五份判据 tooling-check / manifest-check / package-check / release-check / check-check",
-      "design/": "PLAN.json 与 LANGS.txt：目标网络与语言账"
+      "design/": "PLAN.json 与 LANGS.txt：目标网络与语言账",
+      "lib/": "HIREN 用 HMYR 写的库与入口原型：nl.hmoca（自然语言入口第一格：寒暄应答装配，零模型）"
     }
   },
   "status": {
-    "summary": "十个目标里三个的判据跑过并通过（first-program 的一行字、tooling 的五个工具与五把尺子、acceptance 的六把尺子一个入口）；五个 open（library、kits、core-asa、signing、interop）；一个 blocked（domains，等 HMYR 能读写与一个数值内核）；项目级那一条是 sdk，它自己的判据写着「一个人能用 HMYR 写程序而不碰 JavaScript」——今天不成立，运行时仍是借来的 JavaScript 启动器。",
+    "summary": "十一个目标里三个的判据跑过并通过（first-program 的一行字、tooling 的五个工具与五把尺子、acceptance 的七把尺子一个入口）；六个 open（library 已有第一格自然语言原型、nl-entry 已有寒暄应答第一格、kits、core-asa、signing、interop）；一个 blocked（domains）；项目级那一条是 sdk，运行时仍是借来的 JavaScript 启动器，判据今天不成立。",
     "asOf": "2026-12-28",
     "metrics": {
       "goalsDone": 3,
-      "goalsOpen": 5,
+      "goalsOpen": 6,
       "goalsActive": 1,
       "goalsBlocked": 1
     }

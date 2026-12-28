@@ -15,6 +15,7 @@ const 尺子们 = [
   "package-check.mjs",
   "release-check.mjs",
   "check-check.mjs",
+  "nl-check.mjs",
 ];
 
 let 红 = 0;

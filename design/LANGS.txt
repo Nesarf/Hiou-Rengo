@@ -96,19 +96,23 @@
 
   四个文件、二百八十六行，可执行十五行。改之前先核盘上有什么。
 
-2026-12-28 补记（工具链六件与验收入口）
+2026-12-28 补记（工具链、验收入口与自然语言入口第一格）
 --------------------------------------------------------------------
 
   盘上实测：
 
       hello.hmoca         1 个文件     16 行
-      tools/*.mjs         13 个文件   1123 行
-      README.md           1 个文件   129 行
-      design/PLAN.json    1 个文件   255 行
+      lib/nl.hmoca        1 个文件     182 行
+      tools/*.mjs         14 个文件   1219 行
+      README.md           1 个文件   138 行
+      design/NL.txt       1 个文件   112 行
+      design/PLAN.json    1 个文件   290 行
 
-  轻量级（.mjs）现在有十三份。工具六件：runtime + hmyr（找运行时、入口；
+  轻量级（.mjs）现在有十四份。工具六件：runtime + hmyr（找运行时、入口；
   tooling-check 10 项）、manifest（清单；manifest-check 11 项）、package（确定性
   zip；package-check 8 项）、release（zip + sha256 + release.json，signed=false；
-  release-check 9 项）、check（调运行时 --check 检查 .hmoca，不执行；check-check 7 项）；
-  acceptance 是唯一入口，依次跑六把尺子（含 first-program），全过才 exit 0。
+  release-check 9 项）、check（调运行时 --check 检查 .hmoca，不执行；check-check 7 项）。
+  acceptance 是唯一入口，依次跑七把尺子（含 first-program 与 nl-check），全过才 exit 0。
+  可执行程序现有两份：hello.hmoca（形状证据）与 lib/nl.hmoca（自然语言入口第一格：
+  寒暄应答装配的零模型原型，kohane/1 默认人格，默认天气+黄历、可选塔罗）。
   语言仓库那四十三件原件没有搬过来，这一侧有的是等价物；签名仍未做。

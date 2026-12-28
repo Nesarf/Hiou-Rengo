@@ -121,8 +121,10 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 第八格：lib/myon_vm.hmoca 给出 YNOK Myon 的一参入口（MY_Line），tools/myon-pack.mjs
                 编成 HMYRB 包；YNOK 的 VM 补齐 HIREN 所需的字符串/记录/元组与内置后，启动测试读一行、
                 调 MY_Line、打整块（宿主行得「未识别」，探针「你好」得「寒暄 / 人格 kohane/1 /
-                命令 greet」）。真实时钟、按键事件到一行文本、文件命令落到客人盘与 Lycoris 入口仍缺；
-                真实天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
+                命令 greet」）。只读文件命令也在 VM 里跑通：读取 docs/note.txt、列出 docs 目录、
+                检查 hello.txt 分别得读文件 / 列目录 / 测试三段块。write / delete（write_text /
+                delete_file 尚未进 VM）、真实时钟、按键事件到一行文本、UTF-8 文件读取与 Lycoris
+                入口仍缺；真实天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

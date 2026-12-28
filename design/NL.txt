@@ -309,9 +309,16 @@ tools/file-check.mjs（29 项，2026-12-28 全过）：
   ・验收：宿主那一行（echo hello world）得「意图 未识别 / 命令 未登记」，探针「你好」得
     「意图 寒暄 / 人格 kohane/1 / 命令 greet」以及日期、天气、黄历；整套 run.mjs exit 0。
 
-诚实边界：真实时钟、按键事件到一行文本、file 类命令落到客人盘的路径语义仍缺；天气仍是
-离线样例；Lycoris 的同一入口未接。文件命令的 ABI 已在 HIREN 侧有判据，但 VM 里当前只验
-了寒暄与未识别路径。
+只读文件命令也在同一格接上：VM 补 read_text（忽略编码参数，转给既有 slurp）、file_exists、
+is_dir（stat_type & 0x3F == 1）、read_dir（目录条目成字符串元组）、read_bytes（原始字节成
+数字元组）、split（换行切成元组），并把 HIREN 的相对路径接到 α:/（. 映射到根）。补了空元组
+是零元素元组、加可拼接元组两条 VM 语义。探针「读取 docs/note.txt」得读文件（行数 1，
+Yunooka subdirectory ok），「列出 docs 目录」得数量 4 与四条条目，「检查 hello.txt」得类型
+文件、字节 22；run.mjs 的 hiren成 要求这三段块，整套 exit 0。
+
+诚实边界：write_text / delete_file 尚未进 VM，所以 write / delete 未在 VM 验证；真实时钟、
+按键事件到一行文本、Lycoris 入口未接；天气是离线样例；slurp 只认 UTF-16LE（BOM）与单字节
+文本，UTF-8 文件在 VM 里仍会读错，read_text 的编码参数被忽略。
 
 后续格
 --------------------------------------------------------------------

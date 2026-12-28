@@ -46,6 +46,7 @@
     node tools/check.mjs <文件.hmoca | 目录>
     node tools/package.mjs <目录> --out <包.zip>
     node tools/release.mjs <目录> --out dist --version 1.0.0
+    node tools/acceptance.mjs
 
 它不必站在语言仓库里也能找到运行时：先认 HMYR_RUNTIME 与 HMYR_HOME，再认 PATH 上的
 hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D:/himeyuri。找过哪些、
@@ -73,8 +74,10 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 check.mjs（源码检查）各带自己的尺子（tooling-check 10、manifest-check 11、
                 package-check 8、release-check 9、check-check 7）。签名仍未做（signing），
                 语言仓库那四十三件原件也没搬 —— 这一侧有的是等价物，不是复制品。
-    验收        这一条最要紧。仓库的 test/ 验的是语言，不是这个 SDK。
-                搬进来的东西如果没有自己的验收，就等于没有尺子。
+    验收        这一条做完了（2026-12-28）：这一侧有的每一样都有自己的尺子 ——
+                first-program 量借来的启动器，tooling-check、manifest-check、
+                package-check、release-check、check-check 各管一件；一个入口
+                node tools/acceptance.mjs 跑六把尺子，退出码非零就是红。
 
 一期的判据只有一条：上面那条命令跑得出那一行字。它现在成立。
 

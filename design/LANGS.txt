@@ -96,20 +96,19 @@
 
   四个文件、二百八十六行，可执行十五行。改之前先核盘上有什么。
 
-2026-12-28 补记（工具链五项：找运行时、清单、打包、发布、源码检查）
+2026-12-28 补记（工具链六件与验收入口）
 --------------------------------------------------------------------
 
   盘上实测：
 
       hello.hmoca         1 个文件     16 行
-      tools/*.mjs         12 个文件   1093 行
-      README.md           1 个文件   126 行
-      design/PLAN.json    1 个文件   240 行
+      tools/*.mjs         13 个文件   1123 行
+      README.md           1 个文件   129 行
+      design/PLAN.json    1 个文件   255 行
 
-  轻量级（.mjs）现在有十二份。工具五件与它们的尺子：
-    runtime.mjs + hmyr.mjs（找运行时、入口；tooling-check 10 项）
-    manifest.mjs（目录清单、双向核对；manifest-check 11 项）
-    package.mjs（带 manifest.json 的确定性 zip；package-check 8 项）
-    release.mjs（zip + sha256 + release.json，signed=false；release-check 9 项）
-    check.mjs（调运行时 --check 检查 .hmoca，不执行；check-check 7 项）
+  轻量级（.mjs）现在有十三份。工具六件：runtime + hmyr（找运行时、入口；
+  tooling-check 10 项）、manifest（清单；manifest-check 11 项）、package（确定性
+  zip；package-check 8 项）、release（zip + sha256 + release.json，signed=false；
+  release-check 9 项）、check（调运行时 --check 检查 .hmoca，不执行；check-check 7 项）；
+  acceptance 是唯一入口，依次跑六把尺子（含 first-program），全过才 exit 0。
   语言仓库那四十三件原件没有搬过来，这一侧有的是等价物；签名仍未做。

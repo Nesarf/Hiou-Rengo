@@ -323,8 +323,12 @@ hello.txt」得类型 文件、字节 22。
 run.mjs exit 0，二趟 save survived 与 HIREN删落盘 都通过。写路径放 docs/sub、避开 docs：
 run_remove_test 先在内存删 docs/inner.txt，随后落盘 docs 目录页会把删除带到盘上。
 
-仍欠：save / slurp 两个底层内置仍按低字节与 UTF-16LE 工作；真实时钟、按键事件到一行文本、
-Lycoris 入口、离线天气仍未接。
+save / slurp 两个底层内置现在也走 UTF-8（write_text / read_text 退成薄转发），所以 HIREN
+的写读探针直接验它们；YNOK 的 loader 加第六批，stage2 上限从 320 抬到 384（实占 322、
+余 62 扇区）。
+
+仍欠：文件数据扇区在覆盖/删除后不回收；真实时钟、按键事件到一行文本、Lycoris 入口、
+离线天气仍未接。
 
 后续格
 --------------------------------------------------------------------

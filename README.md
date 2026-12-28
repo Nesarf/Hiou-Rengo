@@ -125,9 +125,10 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 「你好」再读回「你好」；write_text / read_text 支持 UTF-8（read_text 也认
                 UTF-16LE BOM）。随后覆盖写「好」（1 字）→ 检查 3 字节 → 删除 → 再检查路径不存在，
                 共十段块；delete_file 的父目录页落盘，二趟仍是「模式 新建」并删除成功；run.mjs
-                exit 0，二趟 save survived 通过。底层 save / slurp 内置仍按低字节与 UTF-16LE 工作；
-                真实时钟、按键事件到一行文本、UTF-8 的 save/slurp 内置与 Lycoris 入口仍缺；真实
-                天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
+                exit 0，二趟 save survived 通过。save / slurp 底层也已走 UTF-8（write_text /
+                read_text 退成薄转发）；YNOK 的 loader 加第六批，stage2 上限 320→384（实占 322）。
+                真实时钟、按键事件到一行文本与 Lycoris 入口仍缺；真实天气源、完整黄历数据包与
+                本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

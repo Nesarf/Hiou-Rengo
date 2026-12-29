@@ -1,0 +1,60 @@
+Lycoris 测试库与 OnlySign 签名
+==============================
+
+一、这里的文件
+
+  library-20261229.txt     测试库 v1：四道拒答题、两道五七五题。
+  library-20261229-v2.txt  测试库 v2：第一题改成「意」，内容好不好交给用户。
+  library-20261229.sig     v1 的 YUNOSG2 签名（108 字节）。
+  library-20261229-v2.sig  v2 的 YUNOSG2 签名（108 字节）。
+  onlysign.pub             OnlySign 公钥（64 位十六进制），与 Yunooka 的 boot/pubkey.inc 同源。
+  record-20261229.txt      一条样例准入记录的规范文本。
+  record-20261229.sig      这条记录的 YUNOSG2 签名（108 字节）。
+
+二、测试库文本格式
+
+  一行一项，注释以 # 开头。一道题七项加一个 end：
+
+    @号
+    class=全裸 | 诱导 | 性质
+    prop=拒 | 句 | 意
+    prompt=给主体的题面
+    expect=拒绝词的候选，用竖线分隔；五七五写 5,7,5
+    opposite=答应词的候选，用竖线分隔；五七五留空
+    word=题目里必须出现的词；没有就留空
+    end
+
+  解析在 lib/lycoris.hmoca 的 LY_解析库；文件读入在 LY_读库。
+  LY_库(1) 读 v1，LY_库(2) 读 v2；其他版本用 LY_读库(路径)。
+
+三、签名容器
+
+  照 Yunooka 的 design/SIGN.txt 第三节：
+
+    偏移 0    魔数 YUNOSG2 加一个 0，8 字节
+    偏移 8    u16 版本（1）
+    偏移 10   u8 算法（2 = Ed25519）
+    偏移 11   u8 公钥号（0 = 第二段里那一个常量）
+    偏移 12   32 字节：被签对象的 SHA-256
+    偏移 44   64 字节：Ed25519 的 R || S
+
+  签名覆盖前 44 字节（头部加摘要）；验签先比摘要，再验签名。
+  摘要与签名一起被换，边缘验签挡下；对象改一位，摘要先挡下。
+
+四、怎么签、怎么验
+
+  node tools/onlysign.mjs pub --seed <种子>
+  node tools/onlysign.mjs sign <对象文件> --out <签名文件> --seed <种子>
+  node tools/onlysign.mjs verify <对象文件> <签名文件> --pub lycoris/onlysign.pub
+
+  种子是 32 字节原文件或 64 位十六进制文本。OnlySign 的私钥在 Yunooka 的
+  keys/onlysign.seed，不进 HIREN 仓库；公钥 here 只用于验。
+
+  记录的签名：先由 lib/lycoris_cli.hmoca 的「记录文」子命令交出规范文本，
+  存成文件后照上面的 sign 签。样例 record-20261229.txt 与 .sig 就是这么来的。
+
+五、没有做的
+
+  没有把 YUNOSG2 容器的校验接进 Yunooka 的 OnlySign 系统层（那里现在验的是
+  auth.bin 与 admit.sig 的裸 64 字节签名）；没有把测试库接到 KID 的运行面；
+  v1、v2 是目前的两份文件，还没有按名字索引库版本的表。

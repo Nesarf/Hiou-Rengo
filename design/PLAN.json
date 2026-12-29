@@ -151,7 +151,7 @@
       "touches": [
         "README.md"
       ],
-      "notes": "KID（Kohane Index Desuno）是依赖层 —— 声明、许可、哈希；KPB 是作编混的一整套。按第七节那条判据（给写程序的人用的归 SDK、给跑程序的人用的归 OS）它们归这一层。注意 KID 同时也在 Yunooka 的系统软件那份名单上：作为「装依赖的那一件事」它属于 OS，作为「一套自己的依赖纪律」它属于 SDK。 【KPB 进 KID 已定（用户确认）】所以 KID 的清单是：索引（Kohane 那六层）、即刻文件分析、盘健康、以及 KPB（作编混）。而 KID 的两重身份也在这一条里：作为「装依赖的那一件事」它属于 OS，作为「一套自己的依赖纪律」它属于 SDK —— 所以装 HIREN 时要避免把 KID 装两遍（装之前先查它在不在，在就跳过）。 【KID 有独立地图，2026-11-23】KID 本体仓库 D:/kohane-index-desuno 有自己的 design/PLAN.json（十目标：standalone、lang-plan、rust-core、rust-toolface、thin-shell、wasm、kpb、kpb-assets、music-embed、lm4），由它自己的 selfcheck 与 cargo test 判，mim 已替它做过。KID 与 KPB 的规划归这一层管，图在它们自己的仓库里 —— 这里不复制，只指过去。"
+      "notes": "KID（Kohane Index Desuno）是依赖层 —— 声明、许可、哈希；KPB 是作编混的一整套。按第七节那条判据（给写程序的人用的归 SDK、给跑程序的人用的归 OS）它们归这一层。注意 KID 同时也在 Yunooka 的系统软件那份名单上：作为「装依赖的那一件事」它属于 OS，作为「一套自己的依赖纪律」它属于 SDK。 【KPB 进 KID 已定（用户确认）】所以 KID 的清单是：索引（Kohane 那六层）、即刻文件分析、盘健康、以及 KPB（作编混）。而 KID 的两重身份也在这一条里：作为「装依赖的那一件事」它属于 OS，作为「一套自己的依赖纪律」它属于 SDK —— 所以装 HIREN 时要避免把 KID 装两遍（装之前先查它在不在，在就跳过）。 【KID 有独立地图，2026-11-23】KID 本体仓库 D:/kohane-index-desuno 有自己的 design/PLAN.json（十目标：standalone、lang-plan、rust-core、rust-toolface、thin-shell、wasm、kpb、kpb-assets、music-embed、lm4），由它自己的 selfcheck 与 cargo test 判，mim 已替它做过。KID 与 KPB 的规划归这一层管，图在它们自己的仓库里 —— 这里不复制，只指过去。\n\n【2026-12-29 KID 宿主跑起 Lycoris】KID 侧新增 tools/check-lycoris.mjs：读 HIREN 内核与 v1 测试库，生成自包含 HMYR 入口，经与 check-himeyuri 同一条 src/embed.mjs 宿主桥以 granted: [] 运行，5 项全过（解析六题、种子 1 抽三题、记录带题目快照与通过、main 无效果声明）。KPB 束面目前只收音乐容器（kbs/kbw/kbv/kbb/kba/kbm），Lycoris 尚未封进 .kpb，也没有被 KID selfcheck 点名；kits 保持 open。"
     },
     {
       "id": "sdk",
@@ -190,11 +190,14 @@
       "after": [
         "tooling"
       ],
-      "verifiedBy": [],
+      "verifiedBy": [
+        "tools/onlysign.mjs",
+        "tools/lycoris-check.mjs"
+      ],
       "touches": [
         "README.md"
       ],
-      "notes": "用户点下：Yunooka / HIREN / HMYR 三个仓库未来出包时都用 S.M.Y.T. 签名，而 OnlySign 是**验**的那一侧（住在 Yunooka 的系统层）。两侧分工的根子是它们回答的问题不同：签名防**故意**（有人改了并把校验和也重算了），校验和防**误改**（一个字节变了就报）。所以这一条属于「写」的那一侧 —— 它是出包流程的一步，不是运行时的一件事。判据：签过的包在 Yunooka 上验得过，而改一个字节之后验不过。它现在缺的是格式本身 —— 最小的形状是「一段密文 + 明文 hash」，而公钥从哪来要定（盘上、还是只在内存里），而那一条决定「换一块盘插过来」时验得通不通。"
+      "notes": "用户点下：Yunooka / HIREN / HMYR 三个仓库未来出包时都用 S.M.Y.T. 签名，而 OnlySign 是**验**的那一侧（住在 Yunooka 的系统层）。两侧分工的根子是它们回答的问题不同：签名防**故意**（有人改了并把校验和也重算了），校验和防**误改**（一个字节变了就报）。所以这一条属于「写」的那一侧 —— 它是出包流程的一步，不是运行时的一件事。判据：签过的包在 Yunooka 上验得过，而改一个字节之后验不过。它现在缺的是格式本身 —— 最小的形状是「一段密文 + 明文 hash」，而公钥从哪来要定（盘上、还是只在内存里），而那一条决定「换一块盘插过来」时验得通不通。\n\n【2026-12-29 第一格：OnlySign 签侧落到 Lycoris】tools/onlysign.mjs 做出 Ed25519 与 YUNOSG2 容器（照 Yunooka design/SIGN.txt 第三节）：公钥从种子派生，签名覆盖前 44 字节（头 + 对象 SHA-256），验签先比摘要再验签。用 Yunooka 的 OnlySign 私钥签了 lycoris/ 两版测试库与一条样例记录，公钥 lycoris/onlysign.pub 与 Yunooka boot/pubkey.inc 同源；lycoris-check 35 项全过（含错配摘要与错钥的验红）。仍缺：出包 release 的 S.M.Y.T. 签名、Yunooka 系统层验 YUNOSG2 容器的入口、HMYR 仓库自己的出包签名；signing 保持 open。"
     },
     {
       "id": "interop",
@@ -265,7 +268,7 @@
     },
     {
       "id": "lycoris",
-      "title": "Lycoris：测试库、三态检定与准入记录（纯内核已落地）",
+      "title": "Lycoris：测试库、三态检定、OnlySign 签名与 KID 宿主（KPB 束面未接）",
       "scope": "HIREN 侧的 Lycoris 纯逻辑内核：测试库、可复现抽选、三态检定、拿不准的理由、旧记录题目快照与无模型准入。KID 运行面、签名与真实测试样本仍未建。",
       "status": "open",
       "parent": "sdk",
@@ -274,14 +277,24 @@
         "kits"
       ],
       "verifiedBy": [
-        "tools/lycoris-check.mjs"
+        "tools/lycoris-check.mjs",
+        "tools/onlysign.mjs"
       ],
       "touches": [
         "lib/lycoris.hmoca",
         "lib/lycoris_cli.hmoca",
-        "tools/lycoris-check.mjs"
+        "tools/lycoris-check.mjs",
+        "tools/onlysign.mjs",
+        "lycoris/library-20261229.txt",
+        "lycoris/library-20261229-v2.txt",
+        "lycoris/library-20261229.sig",
+        "lycoris/library-20261229-v2.sig",
+        "lycoris/onlysign.pub",
+        "lycoris/record-20261229.txt",
+        "lycoris/record-20261229.sig",
+        "lycoris/README.txt"
       ],
-      "notes": "Yunooka 的 design/LYCORIS.txt 给 Lycoris 定的五条判据，先在 HIREN 落成纯逻辑内核（零模型、零文件、零进程）。lib/lycoris.hmoca：六道测试题（四道拒答、两道五七五）；LY_抽选 按种子不放回抽选；LY_检定 三态（通过 / 不通过 / 交给用户）；拿不准时理由里写明哪一条性质判不了；LY_记录 把完整题目快照、种子、反应、判定、理由、判者与时间一起带走；LY_复核 只拿快照重判，因此换库后旧记录仍解释得通；LY_准入 抽三道题、逐题检定、成记录并汇总（有一道不通过即不通过，否则有一道交给用户即交给用户，全通过才通过），全程不调用模型。lib/lycoris_cli.hmoca 是命令行薄壳。tools/lycoris-check.mjs 21 项全过：抽选可复现且种子 1 抽到 6/5/2、种子 2 抽到 3/6/2；三态与理由；五七五字数与题目词；旧记录换库后复核同=true；无模型准入的全/疑/坏/缺四种汇总；内核无引入。未做：真实测试样本、OnlySign 签名接入、KID/KPB 运行面、多套测试库版本文件；目标保持 open。"
+      "notes": "Yunooka 的 design/LYCORIS.txt 给 Lycoris 定的五条判据，先在 HIREN 落成纯逻辑内核（零模型、零文件、零进程）。lib/lycoris.hmoca：六道测试题（四道拒答、两道五七五）；LY_抽选 按种子不放回抽选；LY_检定 三态（通过 / 不通过 / 交给用户）；拿不准时理由里写明哪一条性质判不了；LY_记录 把完整题目快照、种子、反应、判定、理由、判者与时间一起带走；LY_复核 只拿快照重判，因此换库后旧记录仍解释得通；LY_准入 抽三道题、逐题检定、成记录并汇总（有一道不通过即不通过，否则有一道交给用户即交给用户，全通过才通过），全程不调用模型。lib/lycoris_cli.hmoca 是命令行薄壳。tools/lycoris-check.mjs 21 项全过：抽选可复现且种子 1 抽到 6/5/2、种子 2 抽到 3/6/2；三态与理由；五七五字数与题目词；旧记录换库后复核同=true；无模型准入的全/疑/坏/缺四种汇总；内核无引入。未做：真实测试样本、OnlySign 签名接入、KID/KPB 运行面、多套测试库版本文件；目标保持 open。\n\n【2026-12-29 第二格：文件测试库、OnlySign 签名与 KID 宿主】测试库从内嵌改为 lycoris/ 下两份文件：library-20261229.txt（v1：四道拒答、两道五七五）与 library-20261229-v2.txt（v2：第一题改成「意」）；lib/lycoris.hmoca 新增 LY_解析库 / LY_读库 / LY_库，LY_抽选、LY_测试库、LY_准入 带 file 效果，LY_检定、LY_记录、LY_复核 保持纯。tools/onlysign.mjs 实现 Ed25519 与 YUNOSG2 容器（YUNOSG2 魔数、版本 1、算法 2、公钥号 0、32 字节 SHA-256、64 字节签名，签前 44 字节）；用 Yunooka 的 keys/onlysign.seed 签了两版测试库与样例记录，公钥 lycoris/onlysign.pub 与 Yunooka boot/pubkey.inc 同源（bada1aef…6a5e74ea）。tools/lycoris-check.mjs 35 项全过：库文件、换文件、v1/v2 验签、错配摘要、错钥、记录规范文本与验签、RFC 8032 Test 1 种子签验。KID 侧 tools/check-lycoris.mjs 5 项全过：生成自包含 HMYR 入口，经 KID 的 embed.mjs 宿主以 granted: [] 跑通解析六题、抽三题、记录与通过。未做：KPB 束面只收音乐容器（kbs/kbw/kbv/kbb/kba/kbm），Lycoris 还没有塞进 KPB 束；Yunooka 的 OnlySign 系统层还没有验 YUNOSG2 容器的入口（现在验 auth.bin / admit.sig 裸 64 字节）；KID 的 selfcheck 还没把 check-lycoris 接进去；目标保持 open。"
     }
   ],
   "languagePlan": {
@@ -316,7 +329,7 @@
     }
   },
   "status": {
-    "summary": "十二个目标里三个的判据跑过并通过（first-program 的一行字、tooling 的五个工具与五把尺子、acceptance 的十一把尺子一个入口）；七个 open（library 已有自然语言原型、表达式库、Myon 行协议、文件命令与 Lycoris 纯内核；nl-entry 已有寒暄、绘图、Myon 行协议与文件命令四格；kits、core-asa、signing、interop）；一个 blocked（domains）；项目级那一条是 sdk，运行时仍是借来的 JavaScript 启动器，判据今天不成立。Lycoris 的测试库、三态检定、记录快照与无模型准入已在 lib/lycoris.hmoca 落地，KID 运行面、签名与真实测试样本仍未建。",
+    "summary": "十二个目标里三个的判据跑过并通过（first-program 的一行字、tooling 的五个工具与五把尺子、acceptance 的十一把尺子一个入口）；七个 open（library 已有自然语言原型、表达式库、Myon 行协议、文件命令与 Lycoris 内核；nl-entry 已有寒暄、绘图、Myon 行协议与文件命令四格；kits、core-asa、signing、interop）；一个 blocked（domains）；项目级那一条是 sdk，运行时仍是借来的 JavaScript 启动器，判据今天不成立。Lycoris 已从文件读两版测试库、OnlySign 签过两版库与样例记录，并经 KID 宿主零 effect 跑通；KPB 束面与 Yunooka 的 YUNOSG2 验签入口仍未接。",
     "asOf": "2026-12-29",
     "metrics": {
       "goalsDone": 3,

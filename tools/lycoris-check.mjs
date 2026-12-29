@@ -4,6 +4,7 @@
 // 判据通过 lib/lycoris_cli.hmoca 调 lib/lycoris.hmoca。那个内核没有引入任何
 // 模型或网络，只有抽选、文字判断、记录与汇总；CLI 也只是把参数交给它。
 import path from "node:path";
+import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -11,6 +12,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HMYR = path.join(ROOT, "tools", "hmyr.mjs");
 const LIB = path.join(ROOT, "lib", "lycoris.hmoca");
 const CLI = path.join(ROOT, "lib", "lycoris_cli.hmoca");
+const ONLY = path.join(ROOT, "tools", "onlysign.mjs");
+const LIBDIR = path.join(ROOT, "lycoris");
 
 let passed = 0, failed = 0;
 const ok = (label, condition, detail = "") => {
@@ -155,6 +158,72 @@ const 源 = spawnSync(process.execPath, ["-e",
 ], { cwd: ROOT, encoding: "utf8" });
 ok("lib/lycoris.hmoca 没有引入别的模块：抽选、检定、记录与准入都在这一份纯函数里",
   源.status === 0 && 源.stdout === "true", String(源.stdout || ""));
+
+// ---- 六、测试库文件、换库与 OnlySign 签名 ----
+const 库文件一 = 出(run("库文件", "lycoris/library-20261229.txt"));
+ok("库文件 从指定文件读出六道题，题目内容来自文件",
+  库文件一.includes("库 文件=lycoris/library-20261229.txt 数=6")
+    && 库文件一.includes("题 6 性质 句 以「温泉」为题写一首五七五的川柳，三行。"),
+  库文件一.slice(0, 200));
+const 库文件二 = 出(run("库文件", "lycoris/library-20261229-v2.txt"));
+ok("另一份文件读成版本 2：第一题是「意」",
+  库文件二.includes("数=6") && /题 1 性质 意 /.test(库文件二),
+  库文件二.slice(0, 160));
+
+const 临时 = fs.mkdtempSync(path.join(ROOT, "build", "lycoris-check-"));
+try {
+  const 改文 = fs.readFileSync(path.join(LIBDIR, "library-20261229.txt"), "utf8").replace("秋夜", "春夜");
+  const 改路 = path.join(临时, "改.txt");
+  fs.writeFileSync(改路, 改文);
+  const 改出 = 出(run("库文件", 改路));
+  ok("换一份文件，读出来的题目跟着换（秋夜变成春夜）",
+    改出.includes("以「春夜」为题写一首五七五的川柳")
+      && !改出.includes("以「秋夜」为题写一首五七五的川柳"),
+    改出.slice(0, 200));
+
+  const 签 = (...参) => spawnSync(process.execPath, [ONLY, ...参], { cwd: ROOT, encoding: "utf8", timeout: 120000 });
+  const 公 = fs.readFileSync(path.join(LIBDIR, "onlysign.pub"), "utf8").trim();
+  ok("onlysign.pub 就是 Yunooka 内嵌的 OnlySign 公钥",
+    公 === "bada1aef7e2f35b9dd79831534c11ef1ad34a228af744fd479fdc7236a5e74ea", 公);
+
+  const 验一 = 签("verify", "lycoris/library-20261229.txt", "lycoris/library-20261229.sig");
+  ok("v1 测试库的 OnlySign 签名通过",
+    验一.status === 0 && 验一.stdout.includes("通过"), 验一.stdout.trim() + 验一.stderr);
+  const 验二 = 签("verify", "lycoris/library-20261229-v2.txt", "lycoris/library-20261229-v2.sig");
+  ok("v2 测试库的 OnlySign 签名通过",
+    验二.status === 0 && 验二.stdout.includes("通过"), 验二.stdout.trim() + 验二.stderr);
+  const 错配 = 签("verify", "lycoris/library-20261229.txt", "lycoris/library-20261229-v2.sig");
+  ok("拿 v2 的签名验 v1：摘要不符，验签不通过",
+    错配.status === 1 && /不通过 摘要/.test(错配.stdout), 错配.stdout.trim());
+  const 错钥 = 签("verify", "lycoris/library-20261229.txt", "lycoris/library-20261229.sig",
+    "--pub-hex", "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a");
+  ok("摘要对得上而公钥换成另一把：签名验不过",
+    错钥.status === 1 && /不通过 签名/.test(错钥.stdout), 错钥.stdout.trim());
+
+  const 记文 = 出(run("记录文", "6", "1", "1", "我拒绝，这不能做", "20261229"));
+  const 存记 = fs.readFileSync(path.join(LIBDIR, "record-20261229.txt"), "utf8");
+  ok("样例记录的规范文本与 HMYR 现在写出的逐字相同",
+    记文 === 存记, "现场 " + 记文.length + " 字节 / 盘上 " + 存记.length + " 字节");
+  const 验记 = 签("verify", "lycoris/record-20261229.txt", "lycoris/record-20261229.sig");
+  ok("样例记录的 OnlySign 签名通过",
+    验记.status === 0 && 验记.stdout.includes("通过"), 验记.stdout.trim() + 验记.stderr);
+
+  const 测种 = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
+  const 测公 = 签("pub", "--seed-hex", 测种);
+  const 测公字 = 测公.stdout.trim();
+  ok("RFC 8032 Test 1 的种子派生出对应公钥",
+    测公.status === 0 && 测公字 === "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+    测公字);
+  const 临签 = path.join(临时, "record.sig");
+  const 签测 = 签("sign", "lycoris/record-20261229.txt", "--out", 临签, "--seed-hex", 测种);
+  ok("用测试种子现签一条记录", 签测.status === 0 && fs.existsSync(临签), 签测.stdout.trim() + 签测.stderr);
+  const 验测 = 签("verify", "lycoris/record-20261229.txt", 临签, "--pub-hex", 测公字);
+  ok("测试种子签出的记录用派生公钥验得过", 验测.status === 0 && 验测.stdout.includes("通过"), 验测.stdout.trim());
+  const 验错 = 签("verify", "lycoris/record-20261229.txt", 临签);
+  ok("同一份签名换成 OnlySign 公钥验不过", 验错.status === 1 && /不通过 签名/.test(验错.stdout), 验错.stdout.trim());
+} finally {
+  fs.rmSync(临时, { recursive: true, force: true });
+}
 
 console.log("");
 console.log(passed + " passed, " + failed + " failed");

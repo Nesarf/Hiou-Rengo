@@ -21,6 +21,10 @@
     lib/nl_core.hmoca 应答装配内核（不带 main）：七类意图、list / read / write / test / delete 登记、NL_处理 返回 {码, 文}；
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
     lib/myon_vm.hmoca YNOK 入口（MY_Line 固定时钟，MY_LineAt 真时钟；LY_LineAt 为 Lycoris 输入侧同口）；
+    lib/lycoris.hmoca Lycoris 纯逻辑内核（不带 main，零模型、零文件）：六道测试题、按种子抽选、
+                   三态检定（通过 / 不通过 / 交给用户）、带题目快照的记录与复核、无模型准入；
+                   判据是 tools/lycoris-check.mjs。
+    lib/lycoris_cli.hmoca Lycoris 内核的命令行薄壳：库、抽选、检定、记录、旧记、准入六个子命令；
     tools/myon-pack.mjs 把这份入口连同依赖编成 build/myon_vm.hmtn（YNOK 的 docs/hiren.hmtn）；
     tools/myon.mjs   开发机上的 Myon 宿主原型：stdin 逐行读，myon> 回声 + 应答块；
     tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-、
@@ -63,6 +67,9 @@
     node tools/myon-check.mjs
     node tools/myon-pack.mjs
     node tools/file-check.mjs
+    node tools/lycoris-check.mjs
+    node tools/hmyr.mjs --compile lib/lycoris_cli.hmoca 抽选 1 3
+    node tools/hmyr.mjs --compile lib/lycoris_cli.hmoca 准入 6 1 20261229 全
     node tools/hmyr.mjs lib/nl.hmoca "早啊~" 8 2026 12 28 "晴，12°C" 0 1
     node tools/hmyr.mjs "-[早啊~]-" "晴，12°C"
     node tools/hmyr.mjs "-[渲染一个(x³-9x)/x!的图像]-"
@@ -195,4 +202,3 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
 而「为什么这样定」写在另一个仓库：Yunooka 仓库的 design/HIREN.txt。它说的是 Yunooka 那一侧
 需要知道的形状（四层谁能写什么、包装而不是直接跑、Core 与 ASA 的边界、签名分两侧）。
 两份不重复：那边说为什么，这边说做什么。
-

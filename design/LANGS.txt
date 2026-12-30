@@ -178,3 +178,24 @@
   acceptance 现在跑十把尺子。HMYR 写的库五份：nl.hmoca、nl_core.hmoca、
   myon.hmoca、expr.hmoca、filecmd.hmoca。文件命令只读：路径只许当前目录下
   的相对路径，拒绝 ..、绝对路径与盘符；file 效果沿调用链声明到两个 main。
+
+2026-12-31 补记（第十九、二十格：Myon 宿主接入可选模型建议；hmyr 入口补齐日期、详细天气、黄历与塔罗）
+--------------------------------------------------------------------
+
+  盘上实测（含空行）：
+
+      hello.hmoca         1 个文件     16 行
+      lib/*.hmoca         9 个文件   2373 行（nl 27、nl_core 750、expr 492、filecmd 241、
+                          myon 35、myon_vm 21、lycoris 418、lycoris_cli 189、lycoris_line 200）
+      tools/*.mjs         26 个文件  3697 行
+      README.md           1 个文件   281 行
+      design/NL.txt       1 个文件   484 行
+      design/ALMANAC.txt  1 个文件    70 行
+      design/PLAN.json    1 个文件   395 行
+      weather.txt         1 个文件     6 行
+      almanac/*.txt       5 个文件  1836 行（2026–2030；数据行 1826，另 10 行注释）
+
+  轻量级（.mjs）二十六份：多了 tools/model-suggest.mjs、tools/model-suggest-check.mjs、
+  tools/live-weather.mjs、tools/almanac-gen.mjs 与 tools/support-check.mjs。acceptance 现在
+  依次跑十三把尺子（新增 model-suggest-check 与 support-check）。HMYR 写的库九份；
+  almanac/*.txt 是数据，不进代码行数口径。

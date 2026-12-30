@@ -433,11 +433,52 @@ world 行先打印「模型 qwen2.5:7b …」「模型建议 意图=寒暄 命�
 不入 YNOK 镜像；真正接入 KPB / Lycoris / KID 与 YNOK，以及把候选转成执行（须过注册表、效果与
 权限检查），仍缺。
 
+第二十格（2026-12-31）：开发机 hmyr 自然语言入口补齐日期、详细天气、真实黄历与五张塔罗。
+用户要求 hmyr -[早~]- 时在回复的同时显示日期、用户地址的详细天气、当日黄历与五张塔罗占卜；
+系统未开定位服务时以出口 IP 地址作为用户地址。tools/hmyr.mjs 的 -[文本]- 分支：
+  · 新增 --地址 <地址>、--天气 <文本>、--离线、--日期 YYYY-MM-DD、--时 n、--种子 n、
+    --不要塔罗；旧的位置参数天气仍认；未知参数、缺值、坏的日期/时退 2；--help 列新用法。
+  · 首次先跑 lib/nl.hmoca（--compile），天气参数为 "-" 或显式天气；只有首次输出含
+    「意图 寒暄」、未给天气、且非离线（--离线 或 HIREN_OFFLINE=1）时，才调
+    tools/live-weather.mjs 的 拿详细天气（地址取 --地址 或 HIREN_LOCATION）；成功则用
+    详细天气行重跑 NL 并只打印第二次输出，失败保留首次输出（NL 仍读 weather.txt 降级）。
+    非寒暄命令（列目录、绘图等）不联网。
+  · 日期取本机时钟，可用 --日期 / --时 覆盖（判据用）。开发机 -[文本]- 入口按用户要求把
+    五张塔罗一并显示：塔罗默认开，种子取 YYYYMMDD（--种子 可改，--不要塔罗 可关）；
+    lib/nl.hmoca 直接调用仍保持 content-pack 默认（天气 + 黄历，塔罗默认关，由文本触发）。
+tools/live-weather.mjs 走不需要 API key 的公开接口：有地址时用 Open-Meteo geocoding 正查
+（HIREN_GEO_URL），没有地址时用 ipinfo.io 的出口 IP（HIREN_IP_URL；系统定位服务尚未接入时的
+回退）；天气用 Open-Meteo forecast（HIREN_WEATHER_URL）；超时 HIREN_WEATHER_TIMEOUT。
+天气行字段：地点（地址或「出口IP」）、天气、气温、体感、今日高低温、湿度、云量、风与阵风、
+降水与概率、气压、紫外线、日出日落、来源=open-meteo、定位源=geocoding|ipinfo、时间。
+地名按「市 / 省」后缀去重（--地址 北京 得「北京，中国」）。失败交回 {ok:false, 错}，从不抛。
+黄历：lib/nl_core.hmoca 的 NL_黄历内容(年, 月, 日) 改读 almanac/<年>.txt（相对当前工作目录），
+按补零的「月-日」（如 01-01）查行，命中返回「正文 来源=lunar-javascript 1.8.3」；文件缺或
+日期不在表里时 2026-12-28 回退旧样例，其余返回「黄历数据包未收录这一天（M-D）」。数据包
+almanac/2026.txt…2030.txt 由 tools/almanac-gen.mjs 用 lunar-javascript@1.8.3（MIT）生成
+（2026 有 365 条数据行、2028 闰年 366 条），运行时无 npm 依赖；说明在 design/ALMANAC.txt。
+未使用用户附件提供的任何 API key，也没有把 key 写进仓库、代码、测试或日志。
+tools/support-check.mjs 28 项（假服务在本进程 http.createServer 端口 0，异步 spawn 子进程：
+spawnSync 会堵住事件循环）：黄历包存在与行数、2027-01-01 真实黄历、2025-01-01 未收录；
+出口 IP 定位只请求 /ip 与 /forecast 且天气行各字段齐全、日期 / 黄历 / 五张塔罗都在；--地址 与
+HIREN_LOCATION 先 /geo 再 /forecast 不请求 /ip、地点去重、定位源=geocoding、地址查不到退离线；
+显式天气（--天气 与旧位置参数）和 --离线 都 0 请求；定位 / 天气服务断连退 weather.txt；非寒暄
+命令 0 请求且不掺附加内容；塔罗默认开、同日同结果、异日不同、--不要塔罗 关闭、--种子 7 与
+直接给 lib/nl.hmoca 种子 7 一致；参数错误 4 类退 2 且 0 请求。既有尺子同步：nl-check 9 项
+黄历断言改真实条目、未收录用例改到包外 2025 年；myon-check 14 项黄历断言改真实；expr-check
+13 项寒暄回归传 --离线（不依赖网络）。acceptance 加入 support-check 后跑十三把尺子、13/13 通过。
+2026-12-31 实测 live：默认（出口 IP 定位 Tokyo）给出详细天气、真实黄历与五张塔罗；--地址 北京
+给出「北京，中国」详细天气；--离线 退 weather.txt。
+边界：YNOK 镜像仍只挂离线天气 weather.txt，未挂 almanac/（第二段扇区余量要重算）也不联网；
+系统定位服务读取尚未接（以出口 IP 回退）；用户 API key 天气源未接（Open-Meteo 无需 key 已满足）；
+把模型接入 KPB / Lycoris / KID 与 YNOK 仍缺；nl-entry 仍 open。
+
 后续格
 --------------------------------------------------------------------
 
 Lycoris 真实测试样本的作者归属已记在 lycoris/README.txt 第七节（2026-12-29 由 HIREN 侧
 小一孁こはね起草，操作员定为 v1；v2 由同一方把第一题性质改为「意」）。
-剩下的是真实天气源与完整黄历数据包；本地小模型已有开发机建议探针与开发机 Myon 宿主
-    原型的可选接入（第十八、十九格），把它真正接入 Lycoris / KPB / KID 与 YNOK 仍缺，
-    只做意图与槽位建议，版本与权重哈希入结果。
+剩下的是 YNOK 镜像挂 almanac/ 与联网天气、系统定位服务读取；开发机 hmyr 的日期、详细天气、
+    真实黄历与五张塔罗已在第二十格落盘；本地小模型已有开发机建议探针与开发机 Myon 宿主原型
+    的可选接入（第十八、十九格），把它真正接入 Lycoris / KPB / KID 与 YNOK 仍缺，只做意图与
+    槽位建议，版本与权重哈希入结果。

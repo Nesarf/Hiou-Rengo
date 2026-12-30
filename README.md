@@ -19,6 +19,7 @@
     lib/filecmd.hmoca 路径守卫、排序的列目录、读文件、写文件、检查与删除（FC_ 前缀；写文件默认不覆盖）；
                    判据是 tools/file-check.mjs。
     lib/nl_core.hmoca 应答装配内核（不带 main）：七类意图、list / read / write / test / delete 登记、NL_处理 返回 {码, 文}；
+                   黄历读 almanac/<年>.txt（缺则 2026-12-28 旧样例，再缺明说未收录）；
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
     lib/myon_vm.hmoca YNOK 入口（MY_Line 固定时钟，MY_LineAt 真时钟；LY_LineAt 为 Lycoris 输入侧同口，
                    调 LY_行处理：以 lycoris 开头的行分派给 Lycoris，其余仍回落自然语言应答）；
@@ -35,6 +36,10 @@
                      # 开头是注释，不联网。寒暄的天气参数为空或 "-" 时按日期查它，命中时
                      天气行写「天气 来源= 时间=」；缺文件或日期不在包里就降级成
                      「天气暂时取不到」。YNOK 盘根也挂同一份（与 myon_vm.hmtn 同一次构建）。
+    almanac/       黄历数据包（2026.txt … 2030.txt）：逐日一行「月-日|正文|来源」，正文用全角
+                     「｜」分栏（农历、干支、生肖、节气、值神、建除、宜、忌、冲煞、方位、胎神、
+                     彭祖百忌、星宿、禄），来源 lunar-javascript 1.8.3；说明在 design/ALMANAC.txt，
+                     生成器是 tools/almanac-gen.mjs。详细天气取不到时仍退回 weather.txt。
     tools/onlysign.mjs OnlySign 的签这一侧：Ed25519 与 YUNOSG2 容器（摘要 + 头 + 签名），
                    签的是前 44 字节；公钥缺省读 lycoris/onlysign.pub。
     tools/myon-pack.mjs 把这份入口连同依赖编成 build/myon_vm.hmtn（YNOK 的 docs/hiren.hmtn）；
@@ -47,6 +52,15 @@
     tools/model-suggest-check.mjs 模型建议探针的尺子：同进程假服务量用法、建议行、请求约定、降级
                    与注册表一致性（与 lib/nl_core.hmoca 的 NL_命令 逐对比对）；经开发机 Myon 宿主
                    接入 4 项（借不到运行时跳过）；本机 Ollama 在跑时另打一行 live 读数（不算判据）。
+    tools/live-weather.mjs 开发机上的详细天气（Open-Meteo，公开接口无需 key）：有地址（--地址 或
+                   HIREN_LOCATION）走 geocoding 正查，未给地址走 ipinfo.io 的出口 IP；天气行带
+                   地点、天气、气温、体感、今日高低温、湿度、云量、风与阵风、降水与概率、气压、
+                   紫外线、日出日落、来源与时间；端点可用 HIREN_*_URL 覆盖，失败交回错不抛。
+    tools/almanac-gen.mjs 黄历数据包生成器（开发机）：用 lunar-javascript@1.8.3 把 2026–2030
+                   逐日黄历写成 almanac/<年>.txt；运行时只读生成出的文本，不装 npm 依赖。
+    tools/support-check.mjs 自然语言入口联网支持的尺子：同进程假服务量日期、IP / 地址定位的
+                   详细天气、黄历包、显式天气与 --离线、断连退离线、非寒暄不联网、塔罗默认开
+                   与按日期种子、参数错误 28 项；借不到运行时跳过。
     tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-、
                    -[列出 lib 目录]-、-[读取 hello.hmoca]-、-[写文件 演示.txt 你好]-、-[检查 hello.hmoca]-、-[删除 演示.txt]-。
 
@@ -98,6 +112,9 @@
     node tools/hmyr.mjs --compile lib/lycoris_cli.hmoca 准入 6 1 20261229 全
     node tools/hmyr.mjs lib/nl.hmoca "早啊~" 8 2026 12 28 "晴，12°C" 0 1
     node tools/hmyr.mjs "-[早啊~]-" "晴，12°C"
+    node tools/hmyr.mjs "-[早~]-"
+    node tools/hmyr.mjs "-[早~]-" --地址 北京
+    node tools/hmyr.mjs "-[早~]-" --离线
     node tools/hmyr.mjs "-[渲染一个(x³-9x)/x!的图像]-"
     node tools/hmyr.mjs "-[列出 lib 目录]-"
     node tools/hmyr.mjs "-[读取 hello.hmoca]-"
@@ -105,11 +122,17 @@
     "echo hello world" | node tools/myon.mjs --时 8 --年 2026 --月 12 --日 28 --模型 qwen2.5:7b
     node tools/model-suggest.mjs "列出 lib 目录"
     node tools/model-suggest-check.mjs
+    node tools/support-check.mjs
+    node tools/almanac-gen.mjs --from 2026 --to 2030   # 需先装 lunar-javascript@1.8.3，LUNAR_JS 指向它
 
 自然语言入口（零模型）的用法见 design/NL.txt：-[文本]- 入口用本机时钟补齐
-日期与时段，天气可由第二个参数传入；不给或给 "-" 时先查同一目录下的离线天气
-数据包 weather.txt（按当天日期，带来源与时间），查不到才降级为取不到；寒暄打印 Kohane
-首答、天气与黄历，绘图打印命令、表达式、范围、采样、点数统计与字符网格。
+日期与时段（--日期 YYYY-MM-DD、--时 可覆盖）；天气可由 --天气 或旧位置参数传入，
+不给或给 "-" 时：非离线且识别为寒暄时先取详细天气（有 --地址 或 HIREN_LOCATION 用
+geocoding 正查，未给则按出口 IP 定位；Open-Meteo，无需 key），取不到或 --离线 再查
+同一目录下的离线天气数据包 weather.txt（按当天日期，带来源与时间），查不到才降级为
+取不到；寒暄打印 Kohane 首答、日期、天气、黄历与五张塔罗（默认开，种子取 YYYYMMDD，
+--种子 改、--不要塔罗 关）。黄历读 almanac/<年>.txt，未收录的日期明说未收录。
+绘图打印命令、表达式、范围、采样、点数统计与字符网格。
 列目录（「列出 路径 目录」「看看 路径 里有什么」）与读文件（「读取 路径」
 「读一下 路径」）只读：路径只许当前工作目录下的相对路径（拒绝 ..、绝对路径与
 盘符），读文件最多显示前 20 行并写明截断，错误退出 1。
@@ -188,8 +211,14 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 索引表 32 条装 28 个静态名字。真实测试样本作者归属记在 lycoris/README.txt
                 第七节；本地模型建议探针（开发机，只建议不执行、缺席降级）已落
                 tools/model-suggest.mjs，开发机 Myon 宿主原型也已在「未识别」时先打印
-                模型建议候选（默认关，--模型 开）；真实天气源、完整黄历数据包与把模型
-                接入 KPB / Lycoris / KID 与 YNOK 仍缺，library 仍 open。
+                模型建议候选（默认关，--模型 开）。2026-12-31：开发机 hmyr 的 -[文本]- 入口
+                补齐日期、详细天气（Open-Meteo 公开接口，无需 key；--地址 / HIREN_LOCATION
+                或出口 IP 定位；取不到退 weather.txt）、真实黄历（almanac/2026–2030，
+                lunar-javascript 1.8.3）与五张塔罗（默认开、种子按日期）；tools/live-weather.mjs、
+                tools/almanac-gen.mjs、tools/support-check.mjs 已落，acceptance 加 support-check
+                后十三把尺子 13/13。YNOK 镜像仍只挂离线天气、未挂 almanac/、不联网（第二段
+                扇区余量要重算）；系统定位服务读取尚未接（出口 IP 回退）；用户 API key 天气源
+                未接（公开源已够）；把模型接入 KPB / Lycoris / KID 与 YNOK 仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、
@@ -200,8 +229,8 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
     验收        这一条做完了（2026-12-28）：这一侧有的每一样都有自己的尺子 ——
                 first-program 量借来的启动器，tooling-check、manifest-check、
                 package-check、release-check、check-check、nl-check、expr-check、myon-check、
-                file-check、lycoris-check、model-suggest-check 各管一件；一个入口
-                node tools/acceptance.mjs 跑十二把尺子，退出码非零就是红。
+                file-check、lycoris-check、model-suggest-check、support-check 各管一件；
+                一个入口 node tools/acceptance.mjs 跑十三把尺子，退出码非零就是红。
 
 一期的判据只有一条：上面那条命令跑得出那一行字。它现在成立。
 

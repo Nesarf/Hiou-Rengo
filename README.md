@@ -162,8 +162,10 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 把 slurp 的 lycoris/ 前缀映射过去）；VM 补 to_int、read_text 一参与堆分配的 str，
                 LY_记录文 与行协议的长拼接先收局部变量；run.mjs 增 lycoris admit 块，准入在 YNOK
                 上判通过、数=3，整套 exit 0，lycoris-check 48 项与 acceptance 11/11 通过。新包
-                99 函数、46,479 字节；签名文件仍未上盘，真实天气源、完整黄历数据包与本地模型仍缺，
-                library 仍 open。
+                99 函数、46,479 字节。第四格：Lycoris 的四份签名也上 Yunooka 盘（docs/sub），
+                固件 run_lycoris_sig_test 走第三环同一条 YUNOSG2 验签（ok=4、摘要翻位=2、错配=2、
+                签名翻位=3），sig_cat 扩到 2048；第二段 339 扇区、种子从第 348 个扇区起；
+                真实测试样本作者归属、真实天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

@@ -375,10 +375,17 @@ read_text 允许一参、str 改为堆分配独立字符串；LY_记录文 与 L
 judge=Lycoris），整套 exit 0；lycoris-check 48 项、HIREN acceptance 11/11、Yunooka audit 通过。
 新包 99 函数、46,479 字节。
 
+第十六格（2026-12-30）：Lycoris 的签名也上 Yunooka 盘。docs/sub 多挂 index.sig、
+library-20261229.sig、library-20261229-v2.sig、record-20261229.txt 与 record-20261229.sig；
+YNOK 的 run_lycoris_sig_test 走第三环同一条 onlysign_verify（公钥内嵌），四份对象各自通过
+（ok=4），index 摘要翻位返回 2，v1 对象配 v2 容器返回 2，v2 签名翻位返回 3；被签对象最长
+1155 字节，sig_cat 从 512 扩到 2048。run.mjs 加 lycoris sig 块，整套 exit 0；第二段 339
+扇区（上限 384，余 45），种子从第 348 个扇区起，预读区最后一份在第 1099 号。
+
 后续格
 --------------------------------------------------------------------
 
-剩下的是两条线：离线天气，以及 Lycoris 签名上 Yunooka 盘与真实样本作者归属。
+剩下的是离线天气与 Lycoris 真实样本作者归属。
     再往后：真实天气源、完整黄历数据包；
     本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

@@ -62,11 +62,30 @@ Lycoris 测试库与 OnlySign 签名
   记录的签名：先由 lib/lycoris_cli.hmoca 的「记录文」子命令交出规范文本，
   存成文件后照上面的 sign 签。样例 record-20261229.txt 与 .sig 就是这么来的。
 
-五、没有做的
+五、输入侧行协议
+
+  lib/lycoris_line.hmoca 的 LY_行处理 把一行文本分派成 Lycoris 命令；YNOK 的入口
+  LY_LineAt（lib/myon_vm.hmoca）调它。以 lycoris 开头（或就是 lycoris）的行按子命令处理：
+
+    lycoris 库 [版本|名字]                         列库；无参数取 current
+    lycoris 索引                                  列索引
+    lycoris 抽选 <种子> <数>
+    lycoris 检定 <版本> <题号> <反应>
+    lycoris 记录 <主体> <种子> <题号> <时间> <反应>
+    lycoris 记录文 <主体> <种子> <题号> <时间> <反应>
+    lycoris 准入 <主体> <种子> <时间> <全|疑|半|缺|坏>
+    lycoris 旧记
+
+  反应取该字段之后的全部文本，可含空格。其余文本仍回落到自然语言应答（NL_处理）。
+  判据在 tools/lycoris-check.mjs 第八节，经 LY_LineAt 跑；48 项全过。
+
+六、没有做的
 
   Yunooka 的 OnlySign 系统层已经能验 YUNOSG2 容器（第三环的 auth.bin 就是这个形状）；
   HIREN 这里的两版测试库、索引与样例记录还没有上 Yunooka 盘。KID 运行面已经由
   KID 的 tools/check-lycoris.mjs 经 embed.mjs 宿主以零 effect 跑通；KPB 束面也已经能
   收 Lycoris：KID 的 kbl 媒体（deps/decoders/kb-lycoris.mjs 与 rust/decoders/src/kpb.rs
   两份同规则解析自证）把测试库封进 .kpb，KID 的 check-lycoris 用 readKbl 读这里的 v1
-  与 v2 两版文件验过。
+  与 v2 两版文件验过。行协议已接进 LY_LineAt，但重新打出的包 46,351 字节（旧包 32,640），
+  Yunooka 的预读区 128/128 已满：重装 docs/hiren.hmtn 前要先把 hiren.hmtn 改为按块读或
+  腾出约 27 扇区；build/ 里的旧包没有覆盖，Yunooka 镜像还没有重装这一格。

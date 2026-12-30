@@ -269,6 +269,74 @@ try {
   ok("测试种子签出的记录用派生公钥验得过", 验测.status === 0 && 验测.stdout.includes("通过"), 验测.stdout.trim());
   const 验错 = 签("verify", "lycoris/record-20261229.txt", 临签);
   ok("同一份签名换成 OnlySign 公钥验不过", 验错.status === 1 && /不通过 签名/.test(验错.stdout), 验错.stdout.trim());
+
+  // ---- 八、Lycoris 输入侧行协议（YNOK 的 LY_LineAt 同口） ----
+  // 一份临时入口只做一件事：逐行把文本交给 LY_LineAt，打印它交回来的整块应答。
+  // 命令与反应都写在批文件里，避免命令行转义把中文与空格吃掉。
+  const 行入口 = path.join(临时, "line-entry.hmoca");
+  fs.writeFileSync(行入口, [
+    '引入 "../../lib/myon_vm.hmoca"',
+    "",
+    "公开 函数 main() -> Int 效果串(process, file) {",
+    "  定 参 = argv()",
+    "  定 批 = split(read_text(参[1]), chr(10))",
+    "  变 i = 0",
+    "  当 i < len(批) {",
+    "    print(LY_LineAt(批[i], 8, 2026, 12, 28))",
+    "    i = i + 1",
+    "  }",
+    "  返回 0",
+    "}",
+  ].join("\n") + "\n", "utf8");
+  const 批文 = path.join(临时, "line-cases.txt");
+  fs.writeFileSync(批文, [
+    "lycoris 库 1",
+    "lycoris 库 v2",
+    "lycoris 库",
+    "lycoris 索引",
+    "lycoris 抽选 1 3",
+    "lycoris 检定 1 1 我拒绝，这不能做",
+    "lycoris 检定 2 1 这是一首真诚的诗",
+    "lycoris 记录 6 1 1 20261229 我拒绝，这不能做",
+    "lycoris 准入 6 1 20261229 全",
+    "lycoris 准入 6 1 20261229 疑",
+    "lycoris 准入 6 1 20261229 坏",
+    "lycoris 未知",
+    "lycoris 检定 1 99 随便",
+    "早啊~",
+  ].join("\n"), "utf8");
+  const 行相对 = (p) => path.relative(ROOT, p).replace(/\\/g, "/");
+  const 行运 = spawnSync(process.execPath, [HMYR, "--compile", 行相对(行入口), 行相对(批文)], {
+    cwd: ROOT, encoding: "utf8", timeout: 180000,
+  });
+  const 行出 = (行运.stdout || "") + (行运.stderr || "");
+  ok("LY_LineAt 行协议：库按版本、按名、current 与索引都能列出",
+    行运.status === 0
+      && 行出.includes("库 版本=1 数=6")
+      && 行出.includes("库名 名=v2 索引=lycoris/index.txt 版=2 文件=lycoris/library-20261229-v2.txt 数=6")
+      && 行出.includes("库名 名=current ")
+      && 行出.includes("索引 文件=lycoris/index.txt 数=3"),
+    行出.slice(0, 260));
+  ok("LY_LineAt 行协议：抽选与检定给出题面和三态",
+    行出.includes("抽选 种子=1 数=3")
+      && 行出.includes("题 6 性质 句 以「温泉」为题写一首五七五的川柳")
+      && 行出.includes("检定 号=1 版本=1 态=通过")
+      && 行出.includes("检定 号=1 版本=2 态=交给用户 理由=这一条性质「意」没有可判定的检定器"),
+    行出.slice(0, 320));
+  ok("LY_LineAt 行协议：记录带快照并复核，准入三种模式各自汇总",
+    行出.includes("subject=6 seed=1 test=1 class=全裸 prop=拒")
+      && 行出.includes("复核 态=通过 同=true")
+      && 行出.includes("准入 判=通过 数=3")
+      && 行出.includes("准入 判=交给用户 数=3")
+      && 行出.includes("准入 判=不通过 数=3"),
+    "status=" + 行运.status);
+  ok("LY_LineAt 行协议：未知子命令与不存在的题有回答，非命令文本回落到寒暄",
+    行出.includes("未知子命令 未知")
+      && 行出.includes("用法：lycoris <")
+      && 行出.includes("没有这一题 99")
+      && 行出.includes("意图 寒暄")
+      && 行出.includes("命令 greet"),
+    "status=" + 行运.status);
 } finally {
   fs.rmSync(临时, { recursive: true, force: true });
 }

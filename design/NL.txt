@@ -349,7 +349,22 @@ Lycoris 输入侧行协议入口已接：lib/myon_vm.hmoca 增 LY_LineAt(文本,
 .ask_ly 按名字找到它并调用，打出 lycoris entry 块；run.mjs 要求意图寒暄、人格 kohane/1、
 命令 greet。Lycoris 的准入检定（测试库、三态、记录与签名）仍按 design/LYCORIS.txt 未建。
 
-仍欠：Lycoris 的准入检定（入口已接）、离线天气未接。
+仍欠：Lycoris 的准入检定（入口已接）、离线天气未接。（行协议在第十四格接上；YNOK 镜像
+重装待 Yunooka 的预读区改造。）
+
+第十四格（2026-12-30）：Lycoris 输入侧行协议接入（HIREN 侧）。lib/lycoris_line.hmoca 的
+LY_行处理 识别以 lycoris 开头（或就是 lycoris）的行，按子命令分派：库 [版本|名字]、索引、
+抽选 <种子> <数>、检定 <版本> <题号> <反应>、记录/记录文 <主体> <种子> <题号> <时间> <反应>、
+准入 <主体> <种子> <时间> <全|疑|半|缺|坏>、旧记；反应与题面取该字段之后的全部文本，可含
+空格。其余文本仍回落 NL_处理，与 Myon 共用一个出口。lib/myon_vm.hmoca 的 LY_LineAt 改调
+LY_行处理（形状与 MY_LineAt 相同）；反应表抽成 lib/lycoris.hmoca 的 LY_反应表，CLI 与行协议
+共用。tools/lycoris-check.mjs 增四条经 LY_LineAt 的判据（库/索引、抽选/检定、记录/三模式
+准入、未知子命令与寒暄回退），48 项全过；HIREN acceptance 48 项与 11/11 通过。
+
+打包边界：新包 99 个函数、46,351 字节，旧包 67 个函数、32,640 字节。Yunooka 的预读区
+128/128 已满（最后一份在第 1151 号扇区），新包多约 27 扇区，重装 docs/hiren.hmtn 前要先把
+hiren.hmtn 改为按块读（可一次省 64 扇区）或腾出 27 扇区；build/ 里的旧包未覆盖，Yunooka
+镜像这一格没有重装。行协议的判据不依赖 Yunooka 镜像，直接在 HMYR 运行时里跑。
 
 后续格
 --------------------------------------------------------------------

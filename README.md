@@ -20,12 +20,15 @@
                    判据是 tools/file-check.mjs。
     lib/nl_core.hmoca 应答装配内核（不带 main）：七类意图、list / read / write / test / delete 登记、NL_处理 返回 {码, 文}；
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
-    lib/myon_vm.hmoca YNOK 入口（MY_Line 固定时钟，MY_LineAt 真时钟；LY_LineAt 为 Lycoris 输入侧同口）；
+    lib/myon_vm.hmoca YNOK 入口（MY_Line 固定时钟，MY_LineAt 真时钟；LY_LineAt 为 Lycoris 输入侧同口，
+                   调 LY_行处理：以 lycoris 开头的行分派给 Lycoris，其余仍回落自然语言应答）；
     lib/lycoris.hmoca Lycoris 内核（不带 main，零模型）：解析测试库文件、按种子抽选、三态检定
                    （通过 / 不通过 / 交给用户）、带题目快照的记录与复核、无模型准入；
                    判据是 tools/lycoris-check.mjs。
     lib/lycoris_cli.hmoca Lycoris 内核的命令行薄壳：库、库文件、索引、库名、抽选、检定、记录、
                     记录文、旧记、准入。
+    lib/lycoris_line.hmoca Lycoris 输入侧行协议（一行文本 → 整块应答）：库/索引/抽选/检定/记录/
+                    记录文/准入/旧记，非 lycoris 开头的文本回落到 NL_处理；反应表 LY_反应表 与 CLI 共用。
     lycoris/       两版测试库文本（library-20261229.txt 与 -v2.txt）、按名索引 index.txt、
                     它们的 OnlySign 签名、样例记录与签名、OnlySign 公钥、格式说明 README.txt。
     tools/onlysign.mjs OnlySign 的签这一侧：Ed25519 与 YUNOSG2 容器（摘要 + 头 + 签名），
@@ -105,7 +108,8 @@ lib/myon.hmoca 是同一块的行协议入口（一行输入对 readline，整�
 文件命令在宿主里按调用者当前目录解析。lib/myon_vm.hmoca 是 YNOK 虚拟机侧的一参入口
 （MY_Line 固定时钟；MY_LineAt 由宿主传时、年、月、日；LY_LineAt 为 Lycoris 输入侧
 同形入口），tools/myon-pack.mjs 把它编成 HMYRB 包，交给 YNOK 的 Myon 以「读一行、
-调入口、打整块」的方式验收。
+调入口、打整块」的方式验收。LY_LineAt 以 lycoris 前缀分派 Lycoris 命令（库、索引、
+抽选、检定、记录、记录文、准入、旧记），其余文本与 Myon 一样走自然语言应答。
 
 它不必站在语言仓库里也能找到运行时：先认 HMYR_RUNTIME 与 HMYR_HOME，再认 PATH 上的
 hmyr-js（bin/hmyr.mjs 的原生外壳），最后才看同级的 himeyuri 与 D:/himeyuri。找过哪些、
@@ -150,9 +154,12 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 当前小时校验问候；按键事件到一行文本也已接（read_line_keys 收到的 hi 交给
                 MY_LineAt）；文件数据扇区在覆盖/删除后回收（超级块 +32 空闲链，run.mjs 的
                 扇区回收判据通过）。Lycoris 输入侧行协议入口已接（LY_LineAt 与 MY_LineAt 同形、
-                同包，YNOK 的 lycoris entry 块验过）；Lycoris 的准入检定（测试库、三态、记录与
-                签名）仍按 design/LYCORIS.txt 未建；真实天气源、完整黄历数据包与本地模型仍缺，
-                library 仍 open。
+                同包，YNOK 的 lycoris entry 块验过）。第二格：lib/lycoris_line.hmoca 的 LY_行处理
+                把 LY_LineAt 接上 Lycoris 内核（库、索引、抽选、三态检定、记录、记录文、准入、
+                旧记；反应表 LY_反应表 抽进内核与 CLI 共用），lycoris-check 48 项全过；新包
+                99 函数、46,351 字节，YNOK 预读区已满（128/128），重装前要先把 hiren.hmtn 改为
+                按块读或腾出约 27 扇区（旧包 32,640 字节仍在 build/ 里，Yunooka 镜像未重装）；
+                真实天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

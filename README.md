@@ -156,10 +156,14 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 扇区回收判据通过）。Lycoris 输入侧行协议入口已接（LY_LineAt 与 MY_LineAt 同形、
                 同包，YNOK 的 lycoris entry 块验过）。第二格：lib/lycoris_line.hmoca 的 LY_行处理
                 把 LY_LineAt 接上 Lycoris 内核（库、索引、抽选、三态检定、记录、记录文、准入、
-                旧记；反应表 LY_反应表 抽进内核与 CLI 共用），lycoris-check 48 项全过；新包
-                99 函数、46,351 字节，YNOK 预读区已满（128/128），重装前要先把 hiren.hmtn 改为
-                按块读或腾出约 27 扇区（旧包 32,640 字节仍在 build/ 里，Yunooka 镜像未重装）；
-                真实天气源、完整黄历数据包与本地模型仍缺，library 仍 open。
+                旧记；反应表 LY_反应表 抽进内核与 CLI 共用），lycoris-check 48 项全过。第三格：
+                YNOK 镜像重装带行协议的包——hiren.hmtn 改为按块读进 0x200000（第二段 334 扇区，
+                预读区最后一份在第 1094 号），Lycoris 的索引与两版测试库挂到盘上 docs/sub（固件
+                把 slurp 的 lycoris/ 前缀映射过去）；VM 补 to_int、read_text 一参与堆分配的 str，
+                LY_记录文 与行协议的长拼接先收局部变量；run.mjs 增 lycoris admit 块，准入在 YNOK
+                上判通过、数=3，整套 exit 0，lycoris-check 48 项与 acceptance 11/11 通过。新包
+                99 函数、46,479 字节；签名文件仍未上盘，真实天气源、完整黄历数据包与本地模型仍缺，
+                library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

@@ -79,13 +79,27 @@ Lycoris 测试库与 OnlySign 签名
   反应取该字段之后的全部文本，可含空格。其余文本仍回落到自然语言应答（NL_处理）。
   判据在 tools/lycoris-check.mjs 第八节，经 LY_LineAt 跑；48 项全过。
 
-六、没有做的
+六、YNOK 镜像与还没有做的
 
-  Yunooka 的 OnlySign 系统层已经能验 YUNOSG2 容器（第三环的 auth.bin 就是这个形状）；
-  HIREN 这里的两版测试库、索引与样例记录还没有上 Yunooka 盘。KID 运行面已经由
-  KID 的 tools/check-lycoris.mjs 经 embed.mjs 宿主以零 effect 跑通；KPB 束面也已经能
-  收 Lycoris：KID 的 kbl 媒体（deps/decoders/kb-lycoris.mjs 与 rust/decoders/src/kpb.rs
-  两份同规则解析自证）把测试库封进 .kpb，KID 的 check-lycoris 用 readKbl 读这里的 v1
-  与 v2 两版文件验过。行协议已接进 LY_LineAt，但重新打出的包 46,351 字节（旧包 32,640），
-  Yunooka 的预读区 128/128 已满：重装 docs/hiren.hmtn 前要先把 hiren.hmtn 改为按块读或
-  腾出约 27 扇区；build/ 里的旧包没有覆盖，Yunooka 镜像还没有重装这一格。
+  Yunooka 的 OnlySign 系统层已经能验 YUNOSG2 容器（第三环的 auth.bin 就是这个形状），
+  并且 Lycoris 的索引与两版测试库已经上了 Yunooka 盘（design/LYCORIS.txt 第七格）：
+  固件把 slurp 里以 lycoris/ 开头的路径映射到 docs/sub/，所以 HIREN 源码里的
+  lycoris/... 路径不用改；三份文件挂在 docs/sub 下，根目录条目没动。hiren.hmtn 改为
+  按块读，固件用 ata_read 把包读进 0x200000。在 YNOK 上跑通的途中补齐了虚拟机的
+  三处缺口：内建表加 to_int（十进制整数字符串转数）；read_text 允许一参（直接走
+  slurp 的 BOM/UTF-8 认法）；str 改为堆分配独立字符串，不再返回共享的 slurp_path。
+  LY_记录文 与 LY_行处理 里夹在长拼接中的用户函数调用先收进局部变量，在 YNOK 上
+  记录行不再只剩后半截。run.mjs 的 HIREN 行协议判据新增 lycoris admit 块：经
+  LY_LineAt 发 `lycoris 准入 6 1 20261230 全`，要求「准入 判=通过 数=3」、三条
+  subject=6 记录、verdict=通过、judge=Lycoris；整链 exit 0，lycoris-check 48 项、
+  HIREN acceptance 11/11 与 Yunooka audit 全过。新包 99 函数、46,479 字节（旧包
+  67 函数、32,640 字节）；第二段 334 扇区（上限 384），预读区最后一份在第 1094 号。
+
+  KID 运行面已经由 KID 的 tools/check-lycoris.mjs 经 embed.mjs 宿主以零 effect 跑通；
+  KPB 束面也已经能收 Lycoris：KID 的 kbl 媒体（deps/decoders/kb-lycoris.mjs 与
+  rust/decoders/src/kpb.rs 两份同规则解析自证）把测试库封进 .kpb，KID 的 check-lycoris
+  用 readKbl 读这里的 v1 与 v2 两版文件验过。
+
+  还没做的：盘上只挂了 index.txt 与两版测试库，index.sig、两版库的 .sig 与样例记录的
+  .sig 还没有上 Yunooka 盘，第三环验的是 auth.bin 而不是这几份签名文件；真实测试样本
+  的作者归属仍属于操作员那一层。

@@ -366,10 +366,19 @@ LY_行处理（形状与 MY_LineAt 相同）；反应表抽成 lib/lycoris.hmoca
 hiren.hmtn 改为按块读（可一次省 64 扇区）或腾出 27 扇区；build/ 里的旧包未覆盖，Yunooka
 镜像这一格没有重装。行协议的判据不依赖 Yunooka 镜像，直接在 HMYR 运行时里跑。
 
+第十五格（2026-12-30）：YNOK 镜像重装带行协议的包。hiren.hmtn 改为按块读：run_myon_hiren_test
+用 fs_open_path 交回的起始扇区与字节数逐扇区 ata_read 到 0x200000；第二段 334 扇区（上限 384，
+余 50），预读区最后一份文件在第 1094 号。Lycoris 的 index.txt 与两版测试库挂到 docs/sub（固件在
+slurp 里把 lycoris/ 前缀映射到 docs/sub/），根目录条目不动。YNOK 的 VM 补三处：内建 to_int、
+read_text 允许一参、str 改为堆分配独立字符串；LY_记录文 与 LY_行处理 的长拼接先把用户函数调用
+收进局部变量。run.mjs 加 lycoris admit 块（准入 判=通过 数=3、三条 subject=6、verdict=通过、
+judge=Lycoris），整套 exit 0；lycoris-check 48 项、HIREN acceptance 11/11、Yunooka audit 通过。
+新包 99 函数、46,479 字节。
+
 后续格
 --------------------------------------------------------------------
 
-剩下的是两条线：Lycoris 的准入检定、离线天气。
+剩下的是两条线：离线天气，以及 Lycoris 签名上 Yunooka 盘与真实样本作者归属。
     再往后：真实天气源、完整黄历数据包；
     本地小模型放在 Lycoris / KPB / KID 一线，只做意图与槽位建议，
     版本与权重哈希入结果。

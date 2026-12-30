@@ -208,6 +208,54 @@ try {
   ok("样例记录的 OnlySign 签名通过",
     验记.status === 0 && 验记.stdout.includes("通过"), 验记.stdout.trim() + 验记.stderr);
 
+  // ---- 七、按名索引库版本表 ----
+  const 索出 = 出(run("索引"));
+  ok("索引列出三项：current、v1、v2 各自指向一份文件",
+    索出.includes("索引 文件=lycoris/index.txt 数=3")
+      && 索出.includes("项 1 名=current 版=1 文件=lycoris/library-20261229.txt")
+      && 索出.includes("项 3 名=v2 版=2 文件=lycoris/library-20261229-v2.txt"),
+    索出.replace(/\n/g, " | ").slice(0, 260));
+
+  const 名一 = 出(run("库名", "v1"));
+  const 版一 = 出(run("库", "1"));
+  ok("按名 v1 取到的库与按版本 1 取到的逐题相同",
+    名一.includes("库名 名=v1 索引=lycoris/index.txt 版=1 文件=lycoris/library-20261229.txt 数=6")
+      && 名一.split("\n").slice(1).join("\n") === 版一.split("\n").slice(1).join("\n"),
+    名一.split("\n")[0] + " / " + 版一.split("\n")[0]);
+  const 名二 = 出(run("库名", "v2"));
+  ok("按名 v2 取到的第一题是「意」",
+    名二.includes("版=2 文件=lycoris/library-20261229-v2.txt 数=6") && /题 1 性质 意 /.test(名二),
+    名二.split("\n")[0]);
+  const 名当 = 出(run("库名", "current"));
+  ok("按名 current 取到当前这一份：与版本 1 同一份文件",
+    名当.includes("版=1 文件=lycoris/library-20261229.txt 数=6") && 名当.includes("题 1 全裸 拒 "),
+    名当.split("\n")[0]);
+  const 名无 = 出(run("库名", "no-such-name"));
+  ok("名字不在索引里：返回空表，不回落成任何版本",
+    名无.includes("版=0 文件= 数=0") && !名无.includes("题 "),
+    名无.trim());
+  const 版无 = 出(run("库", "9"));
+  ok("版本不在索引里：同样返回空表，不回落成版本 1",
+    版无.includes("库 版本=9 数=0") && !版无.includes("题 "),
+    版无.trim());
+
+  const 改相对 = 改路.replace(/\\/g, "/");
+  const 临时索引 = path.join(临时, "index.txt");
+  fs.writeFileSync(临时索引, "current 1 " + 改相对 + "\nghost 2 " + 改相对 + "\n");
+  const 临时索引参 = path.relative(ROOT, 临时索引).replace(/\\/g, "/");
+  const 换索 = 出(run("库名", "current", 临时索引参));
+  ok("换一份索引，按名 current 读到的就是索引指的那份文件（春夜）",
+    换索.includes("数=6") && 换索.includes("以「春夜」为题写一首五七五的川柳")
+      && !换索.includes("以「秋夜」为题写一首五七五的川柳"),
+    换索.split("\n")[0] + " " + 换索.slice(0, 180));
+
+  const 验索 = 签("verify", "lycoris/index.txt", "lycoris/index.sig");
+  ok("索引的 OnlySign 签名通过",
+    验索.status === 0 && 验索.stdout.includes("通过"), 验索.stdout.trim() + 验索.stderr);
+  const 错索引 = 签("verify", 临时索引参, "lycoris/index.sig");
+  ok("拿原索引的签名验改过的临时索引：摘要不符",
+    错索引.status === 1 && /不通过 摘要/.test(错索引.stdout), 错索引.stdout.trim());
+
   const 测种 = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
   const 测公 = 签("pub", "--seed-hex", 测种);
   const 测公字 = 测公.stdout.trim();

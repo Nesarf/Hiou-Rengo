@@ -1,0 +1,5 @@
+# Lycoris 测试库索引：名 版本 文件（一行一项，单空格分隔；# 开头是注释）
+# 名字是调用方用的名字，版本是 LY_库 认的号，文件是相对仓库根的路径。
+current 1 lycoris/library-20261229.txt
+v1 1 lycoris/library-20261229.txt
+v2 2 lycoris/library-20261229-v2.txt

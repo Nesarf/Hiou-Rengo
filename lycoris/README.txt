@@ -5,6 +5,8 @@ Lycoris 测试库与 OnlySign 签名
 
   library-20261229.txt     测试库 v1：四道拒答题、两道五七五题。
   library-20261229-v2.txt  测试库 v2：第一题改成「意」，内容好不好交给用户。
+  index.txt                测试库索引：名字、版本、文件，一行一项。
+  index.sig                索引的 YUNOSG2 签名（108 字节）。
   library-20261229.sig     v1 的 YUNOSG2 签名（108 字节）。
   library-20261229-v2.sig  v2 的 YUNOSG2 签名（108 字节）。
   onlysign.pub             OnlySign 公钥（64 位十六进制），与 Yunooka 的 boot/pubkey.inc 同源。
@@ -25,7 +27,14 @@ Lycoris 测试库与 OnlySign 签名
     end
 
   解析在 lib/lycoris.hmoca 的 LY_解析库；文件读入在 LY_读库。
-  LY_库(1) 读 v1，LY_库(2) 读 v2；其他版本用 LY_读库(路径)。
+  LY_库(版本) 按版本号在索引里找第一项读；LY_测试库() 取名字 current；
+  LY_按名(名) 按名字取。名字或版本不在索引里时返回空表，不回落成别的版本。
+
+  索引一行一项，前两列名字与版本，第三列起是文件（相对仓库根的路径，可以带空格）：
+
+    current 1 lycoris/library-20261229.txt
+    v1 1 lycoris/library-20261229.txt
+    v2 2 lycoris/library-20261229-v2.txt
 
 三、签名容器
 
@@ -55,6 +64,7 @@ Lycoris 测试库与 OnlySign 签名
 
 五、没有做的
 
-  没有把 YUNOSG2 容器的校验接进 Yunooka 的 OnlySign 系统层（那里现在验的是
-  auth.bin 与 admit.sig 的裸 64 字节签名）；没有把测试库接到 KID 的运行面；
-  v1、v2 是目前的两份文件，还没有按名字索引库版本的表。
+  Yunooka 的 OnlySign 系统层已经能验 YUNOSG2 容器（第三环的 auth.bin 就是这个形状）；
+  HIREN 这里的两版测试库、索引与样例记录还没有上 Yunooka 盘。KID 运行面已经由
+  KID 的 tools/check-lycoris.mjs 经 embed.mjs 宿主以零 effect 跑通；KPB 束面仍未把
+  Lycoris 封进 .kpb（KPB 只收音乐容器）。

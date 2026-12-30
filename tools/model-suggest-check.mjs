@@ -4,12 +4,12 @@
 //   一、--help 给出用法并以 0 退出；没给文本时给出用法并以 2 退出；
 //   二、正常建议：模型行带摘要/参数/量化，建议行与槽位正确，说明写明未执行；
 //       请求里 format=json、stream=false、temperature=0、用户文本原样，且只碰了 tags 与 chat；
-//   三、模型输出不是约定 JSON：不采纳，降级行在，退出 0；
-//   四、模型给出注册表外的命令：不采纳，降级行在，退出 0；
-//   五、意图与命令不对应：不采纳，降级行在，退出 0；
-//   六、模型不在清单里：不可用，降级行在，退出 0，且没有发 chat；
-//   七、服务没在跑：不可用，降级行在，退出 0；
-//   八、探针的意图表与 lib/nl_core.hmoca 的 NL_命令 逐对一致；意图=测试 被采纳，意图=检查 被拒；
+//   三、注册表与零模型侧一致：意图表与 lib/nl_core.hmoca 的 NL_命令 逐对一致；
+//       意图=测试 被采纳，意图=检查 被拒；
+//   四、不合约定时不采纳并降级：非 JSON、注册表外命令、意图与命令不对应；
+//   五、模型不在清单里（不发 chat）与服务没在跑：不可用、降级、退出 0；
+//   六、经开发机 Myon 宿主接入（借不到运行时跳过）：已识别的寒暄不问模型；未识别时先打印
+//       建议再打印零模型未识别块（建议不执行）；模型缺席不拦应答；不传 --模型 不请求；
 //   另：本机 Ollama 若在跑且默认模型在清单里，多打一行 live 读数（不算判据）。
 //
 // 为什么要异步起子进程：假服务就住在这一趟里。spawnSync 会把事件循环堵住，
@@ -17,11 +17,13 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const 工具 = path.join(ROOT, "tools", "model-suggest.mjs");
+const 宿主工具 = path.join(ROOT, "tools", "myon.mjs");
+const 运行时入口 = path.join(ROOT, "tools", "hmyr.mjs");
 const 零模型注册表 = path.join(ROOT, "lib", "nl_core.hmoca");
 const 探针 = await import(pathToFileURL(工具).href);
 const 默认模型 = 探针.默认模型;
@@ -41,6 +43,19 @@ const 跑 = (args) => new Promise((resolve) => {
   p.stderr.on("data", (d) => { 错 += String(d); });
   const 钟 = setTimeout(() => { try { p.kill(); } catch { /* 已经退了 */ } }, 120000);
   p.on("close", (status) => { clearTimeout(钟); resolve({ status, stdout: 出, stderr: 错 }); });
+});
+// 宿主接入这一节要把 stdin 喂进去。同样起异步子进程：假服务就在这一趟里，
+// 用 spawnSync 会堵住事件循环，宿主来请求假服务时没人应答。
+const 跑宿主 = (args, 输入) => new Promise((resolve) => {
+  const p = spawn(process.execPath, [宿主工具, ...args], {
+    cwd: ROOT, stdio: ["pipe", "pipe", "pipe"],
+  });
+  let 出 = "", 错 = "";
+  p.stdout.on("data", (d) => { 出 += String(d); });
+  p.stderr.on("data", (d) => { 错 += String(d); });
+  const 钟 = setTimeout(() => { try { p.kill(); } catch { /* 已经退了 */ } }, 120000);
+  p.on("close", (status) => { clearTimeout(钟); resolve({ status, stdout: 出, stderr: 错 }); });
+  p.stdin.end(String(输入));
 });
 
 let 模式 = "ok";
@@ -191,7 +206,70 @@ console.log("四、不合约定时不采纳并降级");
     错.status === 0 && 错出.includes("意图与命令不对应") && 错出.includes("降级 零模型路径照常"), 错出.slice(-220));
 }
 
-console.log("五、模型缺席与服务不在");
+console.log("五、经开发机 Myon 宿主接入（运行时借不到就跳过）");
+{
+  const 查 = spawnSync(process.execPath, [运行时入口, "--where"], { cwd: ROOT, encoding: "utf8" });
+  const 就位 = 查.status === 0 && /runtime\s+/.test(String(查.stdout || ""));
+  if (!就位) {
+    console.log("  跳过  借不到 HMYR 运行时（tools/hmyr.mjs --where 不成立），宿主接入这一节不判");
+  } else {
+    const 宿主参数 = ["--时", "8", "--年", "2026", "--月", "12", "--日", "28", "--源", "kbd-1"];
+    const 带模 = [...宿主参数, "--模型", 默认模型, "--模型宿主", 宿主];
+
+    模式 = "ok"; 请求们 = [];
+    const 寒 = await 跑宿主(带模, "早啊~\n");
+    const 寒出 = String(寒.stdout || "");
+    ok("已识别的寒暄不问模型，零模型块照常",
+       寒.status === 0
+         && 寒出.includes("意图 寒暄")
+         && 寒出.includes("命令 greet")
+         && !寒出.includes("模型建议")
+         && !寒出.includes("模型 " + 默认模型)
+         && 请求们.length === 0,
+       "退出 " + 寒.status + " 请求数 " + 请求们.length + " " + 寒出.slice(0, 200));
+
+    模式 = "ok"; 请求们 = [];
+    const 未 = await 跑宿主(带模, "echo hello world\n");
+    const 未出 = String(未.stdout || "");
+    const 议位 = 未出.indexOf("模型建议 意图=列目录 命令=list 把握=高");
+    const 块位 = 未出.indexOf("意图 未识别");
+    ok("未识别：先打印模型建议候选再打印零模型块，建议未执行",
+       未.status === 0
+         && 议位 >= 0 && 块位 > 议位
+         && 未出.includes("模型槽位 路径=lib")
+         && 未出.includes("说明 候选解释，未执行")
+         && 未出.includes("命令 未登记")
+         && 未出.includes("myon> echo hello world")
+         && 请求们.length === 2
+         && 请求们.some((r) => r.url === "/api/chat"),
+       "退出 " + 未.status + " 请求数 " + 请求们.length + " " + 未出.slice(0, 260));
+
+    模式 = "missingmodel"; 请求们 = [];
+    const 失 = await 跑宿主(带模, "echo hello world\n");
+    const 失出 = String(失.stdout || "");
+    const 警位 = 失出.indexOf("模型建议 不可用");
+    const 失块位 = 失出.indexOf("意图 未识别");
+    ok("模型缺席：只多一行不可用与降级，未识别块照常",
+       失.status === 0
+         && 警位 >= 0 && 失块位 > 警位
+         && 失出.includes("降级 零模型路径照常")
+         && 失出.includes("命令 未登记")
+         && !请求们.some((r) => r.url === "/api/chat"),
+       "退出 " + 失.status + " " + 失出.slice(0, 260));
+
+    模式 = "ok"; 请求们 = [];
+    const 关 = await 跑宿主(宿主参数, "echo hello world\n");
+    const 关出 = String(关.stdout || "");
+    ok("不传 --模型 时不请求模型，默认关闭",
+       关.status === 0
+         && !关出.includes("模型建议")
+         && 关出.includes("意图 未识别")
+         && 请求们.length === 0,
+       "退出 " + 关.status + " 请求数 " + 请求们.length + " " + 关出.slice(0, 200));
+  }
+}
+
+console.log("六、模型缺席与服务不在");
 {
   模式 = "missingmodel"; 请求们 = [];
   const 缺 = await 跑(["--host", 宿主, "--text", "列出 lib 目录"]);
@@ -209,7 +287,7 @@ console.log("五、模型缺席与服务不在");
     断出.slice(-220));
 }
 
-console.log("六、live（可选：本机 Ollama 在跑且默认模型在清单里才跑）");
+console.log("七、live（可选：本机 Ollama 在跑且默认模型在清单里才跑）");
 {
   let 在跑 = false;
   try {

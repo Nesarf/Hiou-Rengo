@@ -39,13 +39,14 @@
                    签的是前 44 字节；公钥缺省读 lycoris/onlysign.pub。
     tools/myon-pack.mjs 把这份入口连同依赖编成 build/myon_vm.hmtn（YNOK 的 docs/hiren.hmtn）；
     tools/myon.mjs   开发机上的 Myon 宿主原型：stdin 逐行读，myon> 回声 + 应答块；
+                   可加 --模型 <名>：只在零模型落到「未识别」时先打印模型建议候选（默认关、缺席降级、只建议不执行）。
     tools/model-suggest.mjs 开发机上的本地模型建议探针：一行文本调本机 Ollama 的 /api/tags 与
                    /api/chat，打印模型摘要、参数、量化与意图、命令、槽位、把握候选；只建议不执行，
                    模型缺席、连不上或输出不合约定时打印降级行并以 0 退出。不进 lib/、不进 YNOK 镜像；
                    判据是 tools/model-suggest-check.mjs。
     tools/model-suggest-check.mjs 模型建议探针的尺子：同进程假服务量用法、建议行、请求约定、降级
-                   与注册表一致性（与 lib/nl_core.hmoca 的 NL_命令 逐对比对）；本机 Ollama 在跑时
-                   另打一行 live 读数（不算判据）。
+                   与注册表一致性（与 lib/nl_core.hmoca 的 NL_命令 逐对比对）；经开发机 Myon 宿主
+                   接入 4 项（借不到运行时跳过）；本机 Ollama 在跑时另打一行 live 读数（不算判据）。
     tools/hmyr.mjs 还支持 -[文本]- 自然语言入口，例如 -[渲染一个(x³-9x)/x!的图像]-、
                    -[列出 lib 目录]-、-[读取 hello.hmoca]-、-[写文件 演示.txt 你好]-、-[检查 hello.hmoca]-、-[删除 演示.txt]-。
 
@@ -101,6 +102,7 @@
     node tools/hmyr.mjs "-[列出 lib 目录]-"
     node tools/hmyr.mjs "-[读取 hello.hmoca]-"
     "早啊~" | node tools/myon.mjs --时 8 --年 2026 --月 12 --日 28 --天气 "晴，12°C" --源 kbd-1
+    "echo hello world" | node tools/myon.mjs --时 8 --年 2026 --月 12 --日 28 --模型 qwen2.5:7b
     node tools/model-suggest.mjs "列出 lib 目录"
     node tools/model-suggest-check.mjs
 
@@ -185,8 +187,9 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 47,310 字节；第二段 340 扇区、种子从第 349 个扇区起、预读区最后一份在第 1100 号；
                 索引表 32 条装 28 个静态名字。真实测试样本作者归属记在 lycoris/README.txt
                 第七节；本地模型建议探针（开发机，只建议不执行、缺席降级）已落
-                tools/model-suggest.mjs；真实天气源、完整黄历数据包与把模型接入
-                KPB / Lycoris / KID 与 YNOK 仍缺，library 仍 open。
+                tools/model-suggest.mjs，开发机 Myon 宿主原型也已在「未识别」时先打印
+                模型建议候选（默认关，--模型 开）；真实天气源、完整黄历数据包与把模型
+                接入 KPB / Lycoris / KID 与 YNOK 仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。
                 2026-12-28 这一格做完了：runtime.mjs（找运行时）、hmyr.mjs（入口）、

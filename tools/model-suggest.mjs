@@ -11,6 +11,10 @@
 //   三、模型只给建议：意图与命令必须落在零模型注册表那一张表里，本脚本不执行任何动作；
 //   四、版本与权重哈希入结果：从 /api/tags 取模型摘要、参数、量化，打印「模型 …」行。
 //
+// HTTP 与校验只写一份：取建议 是两头共用的入口 —— 这一份的 main 与
+// tools/myon.mjs 的可选模型建议都调它。myon 只在零模型结果是「未识别」时才调，
+// 建议照样只打印、不改写零模型那一声应答。
+//
 // 意图与命令表照 lib/nl_core.hmoca 的 NL_命令 抄：零模型侧叫「测试」的那个意图，
 // 命令是 test（不是「检查」）。槽位键取零模型各条命令实际要的参数名：路径、内容、
 // 表达式、文本、种子。表是导出给 tools/model-suggest-check.mjs 的，判据拿它与
@@ -122,26 +126,25 @@ function 降级(行) {
   process.exit(0);
 }
 
-async function main() {
-  const 析 = 析参(process.argv.slice(2));
-  if (析.帮) { console.log(用法); process.exit(0); }
-  if (析.错) { console.error(析.错 + "\n" + 用法); process.exit(2); }
-  const { 文本, 模型, 宿主, 超时 } = 析.取;
-  if (!文本.trim()) { console.error("没给文本。\n" + 用法); process.exit(2); }
-  if (!模型) { console.error("空模型名。\n" + 用法); process.exit(2); }
-
+// 取一条候选建议。交回：
+//   { 可: true, 清单行, 建议, 行们: [建议行, 槽位行, 说明行] }
+//   { 可: false, 清单行, 行: "模型建议 不可用：…" 或 "模型建议 不采纳：…" }
+// 清单行 是模型已经在清单里、已经打出摘要/参数/量化时的「模型 …」行（查不到或连不上时为
+// 空串）。调用者只负责打印与决定失败时要不要写降级行；退出码由调用者定。
+async function 取建议(文本, 模型 = 默认模型, 宿主 = 默认宿主, 超时 = 默认超时) {
+  let 清单行 = "";
   let 命中;
   try {
     命中 = await 查清单(宿主, 模型, 超时);
   } catch (e) {
-    降级("模型建议 不可用：连不上 " + 短(宿主) + "（" + 原因(e) + "）");
+    return { 可: false, 清单行, 行: "模型建议 不可用：连不上 " + 短(宿主) + "（" + 原因(e) + "）" };
   }
-  if (!命中) 降级("模型建议 不可用：模型 " + 模型 + " 不在 " + 短(宿主) + " 的清单里");
+  if (!命中) return { 可: false, 清单行, 行: "模型建议 不可用：模型 " + 模型 + " 不在 " + 短(宿主) + " 的清单里" };
   const 细节 = 命中.details || {};
-  console.log("模型 " + 模型 + " 摘要=" + String(命中.digest || "?")
+  清单行 = "模型 " + 模型 + " 摘要=" + String(命中.digest || "?")
     + " 参数=" + String(细节.parameter_size ?? "?")
     + " 量化=" + String(细节.quantization_level ?? "?")
-    + " 格式=" + String(细节.format ?? "?"));
+    + " 格式=" + String(细节.format ?? "?");
 
   let 回;
   try {
@@ -163,27 +166,45 @@ async function main() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     回 = await r.json();
   } catch (e) {
-    降级("模型建议 不采纳：请求模型失败（" + 原因(e) + "）");
+    return { 可: false, 清单行, 行: "模型建议 不采纳：请求模型失败（" + 原因(e) + "）" };
   }
   const 内容 = 回 && 回.message && typeof 回.message.content === "string" ? 剥围栏(回.message.content) : "";
   let 建议;
   try {
     建议 = JSON.parse(内容);
   } catch (e) {
-    降级("模型建议 不采纳：模型输出不是约定 JSON（" + 原因(e) + "）");
+    return { 可: false, 清单行, 行: "模型建议 不采纳：模型输出不是约定 JSON（" + 原因(e) + "）" };
   }
   const 毛病 = 校验(建议);
-  if (毛病) 降级("模型建议 不采纳：" + 毛病);
+  if (毛病) return { 可: false, 清单行, 行: "模型建议 不采纳：" + 毛病 };
 
-  const 命 = 建议["命令"];
-  console.log("模型建议 意图=" + 建议["意图"] + " 命令=" + 命 + " 把握=" + 建议["把握"]);
   const 槽 = Object.entries(建议["槽位"] || {}).map(([k, v]) => k + "=" + 短(v, 槽位显示上限));
-  console.log("模型槽位 " + (槽.length ? 槽.join(" ") : "无"));
-  console.log("说明 候选解释，未执行；执行仍由零模型注册表、效果与权限检查负责");
+  return {
+    可: true, 清单行, 建议,
+    行们: [
+      "模型建议 意图=" + 建议["意图"] + " 命令=" + 建议["命令"] + " 把握=" + 建议["把握"],
+      "模型槽位 " + (槽.length ? 槽.join(" ") : "无"),
+      "说明 候选解释，未执行；执行仍由零模型注册表、效果与权限检查负责",
+    ],
+  };
+}
+
+async function main() {
+  const 析 = 析参(process.argv.slice(2));
+  if (析.帮) { console.log(用法); process.exit(0); }
+  if (析.错) { console.error(析.错 + "\n" + 用法); process.exit(2); }
+  const { 文本, 模型, 宿主, 超时 } = 析.取;
+  if (!文本.trim()) { console.error("没给文本。\n" + 用法); process.exit(2); }
+  if (!模型) { console.error("空模型名。\n" + 用法); process.exit(2); }
+
+  const 果 = await 取建议(文本, 模型, 宿主, 超时);
+  if (果.清单行) console.log(果.清单行);
+  if (!果.可) 降级(果.行);
+  for (const 行 of 果.行们) console.log(行);
   process.exit(0);
 }
 
-export { 意图命令, 槽位键, 把握们, 默认模型, 默认宿主, 默认超时, 校验 };
+export { 意图命令, 槽位键, 把握们, 默认模型, 默认宿主, 默认超时, 校验, 取建议 };
 
 // 只有直接跑这个文件时才执行 main；被判据 import 时只交表。
 const 直接跑 = process.argv[1]

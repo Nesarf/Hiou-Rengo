@@ -66,5 +66,7 @@ Lycoris 测试库与 OnlySign 签名
 
   Yunooka 的 OnlySign 系统层已经能验 YUNOSG2 容器（第三环的 auth.bin 就是这个形状）；
   HIREN 这里的两版测试库、索引与样例记录还没有上 Yunooka 盘。KID 运行面已经由
-  KID 的 tools/check-lycoris.mjs 经 embed.mjs 宿主以零 effect 跑通；KPB 束面仍未把
-  Lycoris 封进 .kpb（KPB 只收音乐容器）。
+  KID 的 tools/check-lycoris.mjs 经 embed.mjs 宿主以零 effect 跑通；KPB 束面也已经能
+  收 Lycoris：KID 的 kbl 媒体（deps/decoders/kb-lycoris.mjs 与 rust/decoders/src/kpb.rs
+  两份同规则解析自证）把测试库封进 .kpb，KID 的 check-lycoris 用 readKbl 读这里的 v1
+  与 v2 两版文件验过。

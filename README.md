@@ -20,6 +20,8 @@
                    判据是 tools/file-check.mjs。
     lib/nl_core.hmoca 应答装配内核（不带 main）：七类意图、list / read / write / test / delete 登记、NL_处理 返回 {码, 文}；
                    黄历读 almanac/<年>.txt（缺则 2026-12-28 旧样例，再缺明说未收录）；
+    lib/nl_probe.hmoca 零模型侧的只读探针：按 NL_处理 同一套判据与顺序认意图、命令与槽位，
+                   不执行任何动作；给模型候选的注册表关当对照。
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
     lib/myon_vm.hmoca YNOK 入口（MY_Line 固定时钟，MY_LineAt 真时钟；LY_LineAt 为 Lycoris 输入侧同口，
                    调 LY_行处理：以 lycoris 开头的行分派给 Lycoris，其余仍回落自然语言应答）；
@@ -44,14 +46,22 @@
                    签的是前 44 字节；公钥缺省读 lycoris/onlysign.pub。
     tools/myon-pack.mjs 把这份入口连同依赖编成 build/myon_vm.hmtn（YNOK 的 docs/hiren.hmtn）；
     tools/myon.mjs   开发机上的 Myon 宿主原型：stdin 逐行读，myon> 回声 + 应答块；
-                   可加 --模型 <名>：只在零模型落到「未识别」时先打印模型建议候选（默认关、缺席降级、只建议不执行）。
+                   可加 --模型 <名>：只在零模型落到「未识别」时先打印模型建议候选（默认关、缺席降级、只建议不执行）；
+                   再加 --模型执行 时候选过注册表、效果与权限三关后交给零模型入口执行，写文件要 --允许 写、
+                   删除要 --允许 删（只读命令默认放行；拒绝时不执行、原句未识别块照常）。
     tools/model-suggest.mjs 开发机上的本地模型建议探针：一行文本调本机 Ollama 的 /api/tags 与
                    /api/chat，打印模型摘要、参数、量化与意图、命令、槽位、把握候选；只建议不执行，
                    模型缺席、连不上或输出不合约定时打印降级行并以 0 退出。不进 lib/、不进 YNOK 镜像；
-                   判据是 tools/model-suggest-check.mjs。
+                  判据是 tools/model-suggest-check.mjs。
     tools/model-suggest-check.mjs 模型建议探针的尺子：同进程假服务量用法、建议行、请求约定、降级
                    与注册表一致性（与 lib/nl_core.hmoca 的 NL_命令 逐对比对）；经开发机 Myon 宿主
                    接入 4 项（借不到运行时跳过）；本机 Ollama 在跑时另打一行 live 读数（不算判据）。
+    tools/nl-candidate.mjs 模型候选的受控执行：政策表（七条命令的效果与权限）、槽位校验、
+                   受控文本生成、lib/nl_probe.hmoca 探针对照、零模型入口执行；只读档默认放行，
+                   写要「写」权限、删要「删」权限。模型输出只当不可信候选，不进 lib/。
+    tools/nl-exec-check.mjs 候选执行的尺子（33 项）：政策表与 NL_命令 / 效果声明一致；效果、
+                   权限、槽位、触发词注入与未登记命令都拒绝；经 Myon 执行只读命令、按 --允许
+                   放行写与删、只新建不覆盖、越界路径被守卫拒绝；不带 --模型执行 只建议不执行。
     tools/live-weather.mjs 开发机上的详细天气（Open-Meteo，公开接口无需 key）：有地址（--地址 或
                    HIREN_LOCATION）走 geocoding 正查，未给地址走 ipinfo.io 的出口 IP；天气行带
                    地点、天气、气温、体感、今日高低温、湿度、云量、风与阵风、降水与概率、气压、
@@ -120,9 +130,11 @@
     node tools/hmyr.mjs "-[读取 hello.hmoca]-"
     "早啊~" | node tools/myon.mjs --时 8 --年 2026 --月 12 --日 28 --天气 "晴，12°C" --源 kbd-1
     "echo hello world" | node tools/myon.mjs --时 8 --年 2026 --月 12 --日 28 --模型 qwen2.5:7b
+    "echo hello world" | node tools/myon.mjs --时 8 --年 2026 --月 12 --日 28 --模型 qwen2.5:7b --模型执行 --允许 写
     node tools/model-suggest.mjs "列出 lib 目录"
     node tools/model-suggest-check.mjs
     node tools/support-check.mjs
+    node tools/nl-exec-check.mjs
     node tools/almanac-gen.mjs --from 2026 --to 2030   # 需先装 lunar-javascript@1.8.3，LUNAR_JS 指向它
 
 自然语言入口（零模型）的用法见 design/NL.txt：-[文本]- 入口用本机时钟补齐
@@ -216,7 +228,9 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 或出口 IP 定位；取不到退 weather.txt）、真实黄历（almanac/2026–2030，
                 lunar-javascript 1.8.3）与五张塔罗（默认开、种子按日期）；tools/live-weather.mjs、
                 tools/almanac-gen.mjs、tools/support-check.mjs 已落，acceptance 加 support-check
-                后十三把尺子 13/13。YNOK 镜像仍只挂离线天气、未挂 almanac/、不联网（第二段
+                后十三把尺子 13/13。2026-12-31：模型候选受控执行落盘（lib/nl_probe.hmoca、
+                tools/nl-candidate.mjs；Myon 加 --模型执行 与 --允许，只读放行、写删显式授予；
+                nl-exec-check 33 项），acceptance 加它后十四把尺子 14/14。YNOK 镜像仍只挂离线天气、未挂 almanac/、不联网（第二段
                 扇区余量要重算）；系统定位服务读取尚未接（出口 IP 回退）；用户 API key 天气源
                 未接（公开源已够）；把模型接入 KPB / Lycoris / KID 与 YNOK 仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
@@ -229,8 +243,8 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
     验收        这一条做完了（2026-12-28）：这一侧有的每一样都有自己的尺子 ——
                 first-program 量借来的启动器，tooling-check、manifest-check、
                 package-check、release-check、check-check、nl-check、expr-check、myon-check、
-                file-check、lycoris-check、model-suggest-check、support-check 各管一件；
-                一个入口 node tools/acceptance.mjs 跑十三把尺子，退出码非零就是红。
+                file-check、lycoris-check、model-suggest-check、support-check、nl-exec-check 各管一件；
+                一个入口 node tools/acceptance.mjs 跑十四把尺子，退出码非零就是红。
 
 一期的判据只有一条：上面那条命令跑得出那一行字。它现在成立。
 

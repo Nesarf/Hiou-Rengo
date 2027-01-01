@@ -199,3 +199,22 @@
   tools/live-weather.mjs、tools/almanac-gen.mjs 与 tools/support-check.mjs。acceptance 现在
   依次跑十三把尺子（新增 model-suggest-check 与 support-check）。HMYR 写的库九份；
   almanac/*.txt 是数据，不进代码行数口径。
+
+2026-12-31 补记（第二十一格：模型候选受控执行）
+--------------------------------------------------------------------
+
+  盘上实测（含空行；行数以换行计）：
+
+      hello.hmoca         1 个文件     16 行
+      lib/*.hmoca         10 个文件   2434 行（nl 27、nl_core 750、nl_probe 61、expr 492、filecmd 241、
+                          myon 35、myon_vm 21、lycoris 418、lycoris_cli 189、lycoris_line 200）
+      tools/*.mjs         28 个文件  4242 行
+      README.md           1 个文件   295 行
+      design/NL.txt       1 个文件   506 行
+      design/PLAN.json    1 个文件   399 行
+      weather.txt         1 个文件     6 行
+      almanac/*.txt       5 个文件  1836 行（2026–2030；数据行 1826，另 10 行注释）
+
+  轻量级（.mjs）二十八份：多了 tools/nl-candidate.mjs 与 tools/nl-exec-check.mjs。acceptance
+  现在依次跑十四把尺子（新增 nl-exec-check.mjs）。HMYR 写的库十份：多了 lib/nl_probe.hmoca
+  （零模型侧的只读探针，不执行动作）。模型仍只在开发机工具层，不进 lib/、不进 YNOK 镜像。

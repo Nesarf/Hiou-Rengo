@@ -452,8 +452,9 @@ tools/live-weather.mjs 走不需要 API key 的公开接口：有地址时用 Op
 天气行字段：地点（地址或「出口IP」）、天气、气温、体感、今日高低温、湿度、云量、风与阵风、
 降水与概率、气压、紫外线、日出日落、来源=open-meteo、定位源=geocoding|ipinfo、时间。
 地名按「市 / 省」后缀去重（--地址 北京 得「北京，中国」）。失败交回 {ok:false, 错}，从不抛。
-黄历：lib/nl_core.hmoca 的 NL_黄历内容(年, 月, 日) 改读 almanac/<年>.txt（相对当前工作目录），
-按补零的「月-日」（如 01-01）查行，命中返回「正文 来源=lunar-javascript 1.8.3」；文件缺或
+黄历：lib/nl_core.hmoca 的 NL_黄历内容(年, 月, 日) 先读 almanac/<年>/<月>.txt（月文件；
+YNOK 盘上按年/月切分，整年文件在 HMYR 的 u16 串长下放不下），没有则读 almanac/<年>.txt
+（相对当前工作目录），按补零的「月-日」（如 01-01）查行，命中返回「正文 来源=lunar-javascript 1.8.3」；文件缺或
 日期不在表里时 2026-12-28 回退旧样例，其余返回「黄历数据包未收录这一天（M-D）」。数据包
 almanac/2026.txt…2030.txt 由 tools/almanac-gen.mjs 用 lunar-javascript@1.8.3（MIT）生成
 （2026 有 365 条数据行、2028 闰年 366 条），运行时无 npm 依赖；说明在 design/ALMANAC.txt。

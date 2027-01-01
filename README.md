@@ -19,7 +19,8 @@
     lib/filecmd.hmoca 路径守卫、排序的列目录、读文件、写文件、检查与删除（FC_ 前缀；写文件默认不覆盖）；
                    判据是 tools/file-check.mjs。
     lib/nl_core.hmoca 应答装配内核（不带 main）：七类意图、list / read / write / test / delete 登记、NL_处理 返回 {码, 文}；
-                   黄历读 almanac/<年>.txt（缺则 2026-12-28 旧样例，再缺明说未收录）；
+                   黄历先读 almanac/<年>/<月>.txt（小宿主按月切），再读 almanac/<年>.txt；
+                   都缺则 2026-12-28 旧样例，再缺明说未收录；
     lib/nl_probe.hmoca 零模型侧的只读探针：按 NL_处理 同一套判据与顺序认意图、命令与槽位，
                    不执行任何动作；给模型候选的注册表关当对照。
     lib/myon.hmoca   Myon 行协议（一行输入 → 一整块应答，MY_ 前缀）；
@@ -42,6 +43,8 @@
                      「｜」分栏（农历、干支、生肖、节气、值神、建除、宜、忌、冲煞、方位、胎神、
                      彭祖百忌、星宿、禄），来源 lunar-javascript 1.8.3；说明在 design/ALMANAC.txt，
                      生成器是 tools/almanac-gen.mjs。详细天气取不到时仍退回 weather.txt。
+                     YNOK 构建时把整年文件切成 almanac/<年>/<月>.txt 挂盘：HMYR 串长是 u16，
+                     整年八万多码元读不进，月文件约七千码元；桌面仍读整年文件。
     tools/onlysign.mjs OnlySign 的签这一侧：Ed25519 与 YUNOSG2 容器（摘要 + 头 + 签名），
                    签的是前 44 字节；公钥缺省读 lycoris/onlysign.pub。
     tools/myon-pack.mjs 把这份入口连同依赖编成 build/myon_vm.hmtn（YNOK 的 docs/hiren.hmtn）；
@@ -143,7 +146,7 @@
 geocoding 正查，未给则按出口 IP 定位；Open-Meteo，无需 key），取不到或 --离线 再查
 同一目录下的离线天气数据包 weather.txt（按当天日期，带来源与时间），查不到才降级为
 取不到；寒暄打印 Kohane 首答、日期、天气、黄历与五张塔罗（默认开，种子取 YYYYMMDD，
---种子 改、--不要塔罗 关）。黄历读 almanac/<年>.txt，未收录的日期明说未收录。
+--种子 改、--不要塔罗 关）。黄历先读 almanac/<年>/<月>.txt，再读 almanac/<年>.txt，未收录的日期明说未收录。
 绘图打印命令、表达式、范围、采样、点数统计与字符网格。
 列目录（「列出 路径 目录」「看看 路径 里有什么」）与读文件（「读取 路径」
 「读一下 路径」）只读：路径只许当前工作目录下的相对路径（拒绝 ..、绝对路径与
@@ -230,8 +233,10 @@ sha256 与 release.json 放进输出目录，说明书里 signed 明写 false（
                 tools/almanac-gen.mjs、tools/support-check.mjs 已落，acceptance 加 support-check
                 后十三把尺子 13/13。2026-12-31：模型候选受控执行落盘（lib/nl_probe.hmoca、
                 tools/nl-candidate.mjs；Myon 加 --模型执行 与 --允许，只读放行、写删显式授予；
-                nl-exec-check 33 项），acceptance 加它后十四把尺子 14/14。YNOK 镜像仍只挂离线天气、未挂 almanac/、不联网（第二段
-                扇区余量要重算）；系统定位服务读取尚未接（出口 IP 回退）；用户 API key 天气源
+                nl-exec-check 33 项），acceptance 加它后十四把尺子 14/14。2027-01-01：YNOK 挂上 almanac/
+                的月切分（almanac/<年>/<月>.txt；整年文件因 HMYR 串长 u16 放不下），HIREN 包重建为 48,201 字节；
+                YNOK 的 build 与 run exit 0，探针与天气块都出真实黄历。YNOK 仍不联网（第二段扇区余量已重算）；
+                系统定位服务读取尚未接（出口 IP 回退）；用户 API key 天气源
                 未接（公开源已够）；把模型接入 KPB / Lycoris / KID 与 YNOK 仍缺，library 仍 open。
     工具链      仓库里的 tools/ 四十三件都围着语言仓库转（打包、清单、发布、
                 检查）。它们要变成「给外面的人用的工具」，得先脱开仓库路径。

@@ -218,3 +218,18 @@
   轻量级（.mjs）二十八份：多了 tools/nl-candidate.mjs 与 tools/nl-exec-check.mjs。acceptance
   现在依次跑十四把尺子（新增 nl-exec-check.mjs）。HMYR 写的库十份：多了 lib/nl_probe.hmoca
   （零模型侧的只读探针，不执行动作）。模型仍只在开发机工具层，不进 lib/、不进 YNOK 镜像。
+
+2027-01-01 补记（黄历月文件优先）
+--------------------------------------------------------------------
+
+  lib/nl_core.hmoca 的 NL_黄历内容 先找 almanac/<年>/<月>.txt（YNOK 上按月切分的
+  文件），没有则退回 almanac/<年>.txt（桌面整年文件）；原因是 HMYR 串长 u16
+  （最多 65535 码元），整年文件 79,016..81,731 码元放不下。YNOK 侧由 build.mjs
+  从 HIREN 的整年文件切出 60 个月文件（almanac/<年>/<月>.txt）挂盘，桌面仓库仍
+  只有五个整年文件。HIREN 包重建为 48,201 字节 / 100 函数（build/myon_vm.hmtn），
+  acceptance 14/14，nl-exec-check 33/0；YNOK build 与 run exit 0，探针
+  2027-01-01 与天气块 2026-12-28 都出真实黄历。
+
+  盘上实测（含空行）：lib/nl_core.hmoca 757 行、README.md 300 行、
+  design/NL.txt 507 行、design/ALMANAC.txt 75 行、design/PLAN.json 399 行；
+  design/LANGS.txt 的旧行数表是 2026-12-31 的补记快照，不改。
